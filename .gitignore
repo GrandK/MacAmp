@@ -1,0 +1,62 @@
+# Xcode
+*.xcuserstate
+*.xcuserdatad/
+xcuserdata/
+DerivedData/
+*.xcarchive
+*.dmg
+
+# Build
+/build/
+plugins/*/build/
+*.app
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+.Spotlight-V100
+.Trashes
+Thumbs.db
+ehthumbs.db
+
+# Agents
+.claude
+.agent
+.codex
+.ai-factory
+.ai-factory.json
+.mcp.json   
+
+# CocoaPods
+Pods/
+
+# Carthage
+Carthage/Build/
+
+# Swift Package Manager (the Xcode project's Package.resolved is committed: it pins AppUpdater)
+.build/
+
+# Fastlane
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/screenshots/**/*.png
+fastlane/test_output
+
+# Artifacts
+webamp-master/
+ClassicSkins/
+# Internal notes, screenshots, reverse-engineering material (not published)
+docs/
+/skin/
+scratch/
+__pycache__/
+*.pyc
