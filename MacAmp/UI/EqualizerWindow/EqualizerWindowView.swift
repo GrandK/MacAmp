@@ -270,11 +270,11 @@ public class EqualizerWindowView: WinampControlView {
     
     /// The Presets menu; `loadOnly` (⌃S, Winamp's "Load Preset") shows just its Load list
     private func showPresetsMenu(loadOnly: Bool = false) {
-        let menu = NSMenu(title: "Presets")
+        let menu = NSMenu(title: L10n.shared.t("Presets"))
         menu.autoenablesItems = false
         
         // 1. Load submenu
-        let loadMenu = NSMenu(title: "Load")
+        let loadMenu = NSMenu(title: L10n.shared.t("Load"))
         loadMenu.autoenablesItems = false
         
         // Built-in presets
@@ -289,7 +289,7 @@ public class EqualizerWindowView: WinampControlView {
         let userPresets = EqualizerPresetsManager.shared.userPresets
         if !userPresets.isEmpty {
             loadMenu.addItem(NSMenuItem.separator())
-            let userHeader = NSMenuItem(title: "User Presets", action: nil, keyEquivalent: "")
+            let userHeader = NSMenuItem(title: L10n.shared.t("User Presets"), action: nil, keyEquivalent: "")
             userHeader.isEnabled = false
             loadMenu.addItem(userHeader)
             for preset in userPresets {
@@ -302,7 +302,7 @@ public class EqualizerWindowView: WinampControlView {
         
         // Separator and "From Eqf..."
         loadMenu.addItem(NSMenuItem.separator())
-        let fromEqfItem = NSMenuItem(title: "From Eqf...", action: #selector(handleLoadEqf), keyEquivalent: "")
+        let fromEqfItem = NSMenuItem(title: L10n.shared.t("From Eqf..."), action: #selector(handleLoadEqf), keyEquivalent: "")
         fromEqfItem.target = self
         loadMenu.addItem(fromEqfItem)
         if loadOnly {
@@ -310,29 +310,29 @@ public class EqualizerWindowView: WinampControlView {
             return
         }
         
-        let loadItem = NSMenuItem(title: "Load", action: nil, keyEquivalent: "")
+        let loadItem = NSMenuItem(title: L10n.shared.t("Load"), action: nil, keyEquivalent: "")
         loadItem.submenu = loadMenu
         menu.addItem(loadItem)
         
         // 2. Save submenu
-        let saveMenu = NSMenu(title: "Save")
+        let saveMenu = NSMenu(title: L10n.shared.t("Save"))
         saveMenu.autoenablesItems = false
         
-        let savePresetItem = NSMenuItem(title: "Save Preset...", action: #selector(handleSavePreset), keyEquivalent: "")
+        let savePresetItem = NSMenuItem(title: L10n.shared.t("Save Preset..."), action: #selector(handleSavePreset), keyEquivalent: "")
         savePresetItem.target = self
         saveMenu.addItem(savePresetItem)
         
-        let saveEqfItem = NSMenuItem(title: "To Eqf...", action: #selector(handleSaveEqf), keyEquivalent: "")
+        let saveEqfItem = NSMenuItem(title: L10n.shared.t("To Eqf..."), action: #selector(handleSaveEqf), keyEquivalent: "")
         saveEqfItem.target = self
         saveMenu.addItem(saveEqfItem)
         
-        let saveItem = NSMenuItem(title: "Save", action: nil, keyEquivalent: "")
+        let saveItem = NSMenuItem(title: L10n.shared.t("Save"), action: nil, keyEquivalent: "")
         saveItem.submenu = saveMenu
         menu.addItem(saveItem)
         
         // Separator & Reset (0 dB)
         menu.addItem(NSMenuItem.separator())
-        let resetItem = NSMenuItem(title: "Reset (0 dB)", action: #selector(handleResetToFlat), keyEquivalent: "")
+        let resetItem = NSMenuItem(title: L10n.shared.t("Reset (0 dB)"), action: #selector(handleResetToFlat), keyEquivalent: "")
         resetItem.target = self
         menu.addItem(resetItem)
         
@@ -363,7 +363,7 @@ public class EqualizerWindowView: WinampControlView {
     
     @objc private func handleSaveEqf() {
         let panel = NSSavePanel()
-        panel.title = "Save Equalizer Preset (.eqf)"
+        panel.title = L10n.shared.t("Save Equalizer Preset (.eqf)")
         if let eqfType = UTType(filenameExtension: "eqf") {
             panel.allowedContentTypes = [eqfType]
         }
@@ -377,7 +377,7 @@ public class EqualizerWindowView: WinampControlView {
     
     @objc private func handleLoadEqf() {
         let panel = NSOpenPanel()
-        panel.title = "Load Equalizer Preset (.eqf)"
+        panel.title = L10n.shared.t("Load Equalizer Preset (.eqf)")
         if let eqfType = UTType(filenameExtension: "eqf") {
             panel.allowedContentTypes = [eqfType]
         }

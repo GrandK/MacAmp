@@ -9,7 +9,7 @@ extension PreferencesView {
             Win32GroupBox("Output File") {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 6) {
-                        Text("Folder:").font(.system(size: 11)).foregroundColor(Win32Colors.text)
+                        L10nText("Folder:").font(.system(size: 11)).foregroundColor(Win32Colors.text)
                         Text(state.cdRipFolder.path)
                             .font(.system(size: 11))
                             .foregroundColor(Win32Colors.text)
@@ -33,7 +33,7 @@ extension PreferencesView {
                         }
                     }
                     HStack(spacing: 6) {
-                        Text("Naming:").font(.system(size: 11)).foregroundColor(Win32Colors.text)
+                        L10nText("Naming:").font(.system(size: 11)).foregroundColor(Win32Colors.text)
                         Win32TextField(text: Binding(
                             get: { PersistenceManager.shared.state.cdRipTemplate },
                             set: { value in
@@ -49,7 +49,7 @@ extension PreferencesView {
               VStack(alignment: .leading, spacing: 4) {
                 // Labels never wrap; the format box takes what's left of the row, the bitrate box keeps its size
                 HStack(spacing: 6) {
-                    Text("Format:").font(.system(size: 11)).foregroundColor(Win32Colors.text).fixedSize()
+                    L10nText("Format:").font(.system(size: 11)).foregroundColor(Win32Colors.text).fixedSize()
                     Win32ComboBox(selection: Binding(
                         get: { PersistenceManager.shared.state.cdRipFormat },
                         set: { format in
@@ -59,7 +59,7 @@ extension PreferencesView {
                         }), options: DiskWriterFormat.available.map { (value: $0, title: $0.title) })
                         .frame(maxWidth: .infinity)
                     if state.cdRipFormat.hasBitrate {
-                        Text("Bitrate:").font(.system(size: 11)).foregroundColor(Win32Colors.text).fixedSize()
+                        L10nText("Bitrate:").font(.system(size: 11)).foregroundColor(Win32Colors.text).fixedSize()
                         Win32ComboBox(selection: Binding(
                             get: { PersistenceManager.shared.state.cdRipAACKbps },
                             set: { setLibrary(\.cdRipAACKbps, $0) }), options: DiskWriterFormat.aacBitrates.map { (value: $0, title: "\($0) kbps") }, width: 90)
@@ -86,7 +86,7 @@ extension PreferencesView {
                         .disabled(!state.cdRipM3U)
                     Win32Checkbox("Generate PLS playlist of extracted tracks", isOn: setting(\.cdRipPLS))
                     HStack(spacing: 6) {
-                        Text("Filename format:").font(.system(size: 11)).foregroundColor(Win32Colors.text).fixedSize()
+                        L10nText("Filename format:").font(.system(size: 11)).foregroundColor(Win32Colors.text).fixedSize()
                         Win32TextField(text: Binding(
                             get: { PersistenceManager.shared.state.cdRipPlaylistTemplate },
                             set: { setLibrary(\.cdRipPlaylistTemplate, $0) }))
@@ -113,7 +113,7 @@ extension PreferencesView {
     private var libraryGeneralTab: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 8) {
-                Text("Action on doubleclick/enter:").font(.system(size: 11)).foregroundColor(Win32Colors.text).fixedSize()
+                L10nText("Action on doubleclick/enter:").font(.system(size: 11)).foregroundColor(Win32Colors.text).fixedSize()
                 Win32RadioButton("Play", isSelected: !PersistenceManager.shared.state.libraryDoubleClickEnqueues) { setLibrary(\.libraryDoubleClickEnqueues, false) }
                     .fixedSize()
                 Win32RadioButton("Enqueue", isSelected: PersistenceManager.shared.state.libraryDoubleClickEnqueues) { setLibrary(\.libraryDoubleClickEnqueues, true) }
@@ -121,7 +121,7 @@ extension PreferencesView {
                 Spacer(minLength: 0)
             }
             HStack(alignment: .top, spacing: 8) {
-                Text("Column resizing:").font(.system(size: 11)).foregroundColor(Win32Colors.text).fixedSize()
+                L10nText("Column resizing:").font(.system(size: 11)).foregroundColor(Win32Colors.text).fixedSize()
                 VStack(alignment: .leading, spacing: 4) {
                     ForEach([("Normal", 0), ("Selected column only", 1), ("Proportional", 2)], id: \.1) { title, mode in
                         Win32RadioButton(title, isSelected: PersistenceManager.shared.state.libraryColumnResizing == mode) { setLibrary(\.libraryColumnResizing, mode) }
@@ -151,14 +151,14 @@ extension PreferencesView {
     private var libraryRadioTab: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 6) {
-                Text("Max. streams to fetch:").font(.system(size: 11)).foregroundColor(Win32Colors.text)
+                L10nText("Max. streams to fetch:").font(.system(size: 11)).foregroundColor(Win32Colors.text)
                 Win32NumberField(value: Binding(
                     get: { PersistenceManager.shared.state.libraryMaxStreams },
                     set: { setLibrary(\.libraryMaxStreams, $0.clamped(to: AppState.libraryMaxStreamsRange)) }),
                     range: AppState.libraryMaxStreamsRange, width: 50)
             }
             HStack(alignment: .top, spacing: 8) {
-                Text("Automatic refresh frequency:").font(.system(size: 11)).foregroundColor(Win32Colors.text)
+                L10nText("Automatic refresh frequency:").font(.system(size: 11)).foregroundColor(Win32Colors.text)
                 VStack(alignment: .leading, spacing: 4) {
                     ForEach([("Hourly", 1), ("Daily", 24), ("Weekly", 168), ("Never", 0)], id: \.1) { title, hours in
                         Win32RadioButton(title, isSelected: PersistenceManager.shared.state.radioRefreshHours == hours) { setLibrary(\.radioRefreshHours, hours) }
@@ -203,10 +203,10 @@ struct SubsonicPrefsGroup: View {
                     }
                 HStack(spacing: 6) {
                     field("User:", Win32TextField(text: $user))
-                    Text("Password:").font(.system(size: 11)).foregroundColor(Win32Colors.text).fixedSize()
+                    L10nText("Password:").font(.system(size: 11)).foregroundColor(Win32Colors.text).fixedSize()
                     Win32TextField(text: $password, secure: true)
                 }
-                Text("Your own music server (2005+, not in Winamp 2.95). When connected, Library shows a Subsonic section; tracks are downloaded as they play, and the password is stored encrypted for this Mac.")
+                L10nText("Your own music server (2005+, not in Winamp 2.95). When connected, Library shows a Subsonic section; tracks are downloaded as they play, and the password is stored encrypted for this Mac.")
                     .font(.system(size: 10)).foregroundColor(Win32Colors.secondaryText).fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 6) {
                     Win32Button("Connect", width: nil) { connect() }
@@ -290,7 +290,7 @@ struct LastFMPrefsGroup: View {
                     Text(scrobbler.status).font(.system(size: 10)).foregroundColor(Win32Colors.text).lineLimit(2)
                     Spacer(minLength: 0)
                 }
-                Text("Tracks you play go to your Last.fm profile once played for half their length or \(Int(AppConstants.LastFM.scrobbleAfterAtMost / 60)) minutes (\(Int(AppConstants.LastFM.shortestScrobbled)) seconds or shorter and radio are skipped). Without network they wait and are sent later.")
+                L10nText("Tracks you play go to your Last.fm profile once played for half their length or \(Int(AppConstants.LastFM.scrobbleAfterAtMost / 60)) minutes (\(Int(AppConstants.LastFM.shortestScrobbled)) seconds or shorter and radio are skipped). Without network they wait and are sent later.")
                     .font(.system(size: 10)).foregroundColor(Win32Colors.secondaryText).fixedSize(horizontal: false, vertical: true)
             }
         }

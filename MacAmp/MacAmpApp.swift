@@ -73,7 +73,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     
     // MARK: - macOS Dock Menu
     func applicationDockMenu(_ sender: NSApplication) -> NSMenu? {
-        let menu = NSMenu(title: "Dock Menu")
+        let menu = NSMenu(title: L10n.shared.t("Dock Menu"))
         let coord = PlayerCoordinator.shared
         let isPlaying = (coord.audioEngine.status == .playing)
         
@@ -86,7 +86,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             titleItem = NSMenuItem(title: StatusBarManager.truncated(prefix + displayName, toWidth: StatusBarManager.dockTitleWidth),
                                    action: nil, keyEquivalent: "")
         } else {
-            titleItem = NSMenuItem(title: "MacAmp \(AppConstants.App.version) [Stopped]", action: nil, keyEquivalent: "")
+            titleItem = NSMenuItem(title: L10n.shared.t("MacAmp \(AppConstants.App.version) [Stopped]"), action: nil, keyEquivalent: "")
         }
         titleItem.isEnabled = false
         menu.addItem(titleItem)
@@ -98,17 +98,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(ppItem)
         
         // Stop
-        let stopItem = NSMenuItem(title: "Stop", action: #selector(handleDockStop), keyEquivalent: "")
+        let stopItem = NSMenuItem(title: L10n.shared.t("Stop"), action: #selector(handleDockStop), keyEquivalent: "")
         stopItem.target = self
         menu.addItem(stopItem)
         
         // Next
-        let nextItem = NSMenuItem(title: "Next Track", action: #selector(handleDockNext), keyEquivalent: "")
+        let nextItem = NSMenuItem(title: L10n.shared.t("Next Track"), action: #selector(handleDockNext), keyEquivalent: "")
         nextItem.target = self
         menu.addItem(nextItem)
         
         // Previous
-        let prevItem = NSMenuItem(title: "Previous Track", action: #selector(handleDockPrev), keyEquivalent: "")
+        let prevItem = NSMenuItem(title: L10n.shared.t("Previous Track"), action: #selector(handleDockPrev), keyEquivalent: "")
         prevItem.target = self
         menu.addItem(prevItem)
         

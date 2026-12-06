@@ -21,7 +21,7 @@ public final class RetroVisualizerWindow: WinampWindow, NSWindowDelegate {
         // A WinampWindow: magnetic docking with the player windows and the screen edges
         super.init(windowID: .studio, contentRect: initialRect)
         styleMask.insert(.resizable) // native full screen
-        self.title = "Winamp Retro Visualizer Studio"
+        self.title = L10n.shared.t("Winamp Retro Visualizer Studio")
         self.collectionBehavior = [.fullScreenPrimary, .canJoinAllSpaces]
         self.contentView = frameView
         self.delegate = self
@@ -29,10 +29,10 @@ public final class RetroVisualizerWindow: WinampWindow, NSWindowDelegate {
         frameView.onClose = { [weak self] in self?.orderOut(nil) }
         studioView.onPresetChanged = { [weak self] preset in
             switch preset {
-            case .milkdrop: self?.frameView.title = "MilkDrop"
-            case .goom: self?.frameView.title = "What A Goom"
-            case .avs: self?.frameView.title = "AVS"
-            default: self?.frameView.title = "Visualizer Studio"
+            case .milkdrop: self?.frameView.title = L10n.shared.t("MilkDrop")
+            case .goom: self?.frameView.title = L10n.shared.t("What A Goom")
+            case .avs: self?.frameView.title = L10n.shared.t("AVS")
+            default: self?.frameView.title = L10n.shared.t("Visualizer Studio")
             }
             if let title = self?.frameView.title { self?.title = title }
         }

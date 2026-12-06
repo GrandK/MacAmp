@@ -5,19 +5,19 @@ extension PlayerCoordinator {
 
     /// Winamp's Bookmarks submenu: add / edit, then the bookmarks themselves.
     public func buildBookmarksMenu() -> NSMenu {
-        let menu = NSMenu(title: "Bookmarks")
+        let menu = NSMenu(title: L10n.shared.t("Bookmarks"))
         fillBookmarksMenu(menu)
         return menu
     }
 
     func fillBookmarksMenu(_ menu: NSMenu) {
         menu.removeAllItems()
-        let add = NSMenuItem(title: "Add current as bookmark", action: #selector(handleAddBookmark), keyEquivalent: "i")
+        let add = NSMenuItem(title: L10n.shared.t("Add current as bookmark"), action: #selector(handleAddBookmark), keyEquivalent: "i")
         add.keyEquivalentModifierMask = [.option]
         add.target = self
         add.isEnabled = playlist.currentTrack != nil
         menu.addItem(add)
-        let edit = NSMenuItem(title: "Edit bookmarks...", action: #selector(handleEditBookmarks), keyEquivalent: "i")
+        let edit = NSMenuItem(title: L10n.shared.t("Edit bookmarks..."), action: #selector(handleEditBookmarks), keyEquivalent: "i")
         edit.keyEquivalentModifierMask = [.control, .option]
         edit.target = self
         menu.addItem(edit)
@@ -25,7 +25,7 @@ extension PlayerCoordinator {
 
         let bookmarks = BookmarkStore.shared.items
         if bookmarks.isEmpty {
-            let empty = NSMenuItem(title: "(no bookmarks)", action: nil, keyEquivalent: "")
+            let empty = NSMenuItem(title: L10n.shared.t("(no bookmarks)"), action: nil, keyEquivalent: "")
             empty.isEnabled = false
             menu.addItem(empty)
         }

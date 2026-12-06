@@ -94,7 +94,9 @@ build_arch() {
     local dir="$WORK/build-$arch"
     local deps="$WORK/deps-$arch"
     local extra=()
-    [ "$arch" = "x86_64" ] && extra=(--enable-cross-compile --disable-x86asm) # no nasm needed; slower only when re-encoding on Intel
+    # The other architecture cannot run here, so configure must not try its test binaries. x86asm needs nasm.
+    [ "$arch" != "$(uname -m)" ] && extra+=(--enable-cross-compile)
+    [ "$arch" = "x86_64" ] && extra+=(--disable-x86asm)
     rm -rf "$dir" && mkdir -p "$dir" && cd "$dir"
     # pkg-config only for libvorbis, and only sees $deps (never Homebrew's libraries)
     PKG_CONFIG_LIBDIR="$deps/lib/pkgconfig" PKG_CONFIG_PATH="" \

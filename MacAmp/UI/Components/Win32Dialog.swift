@@ -95,7 +95,7 @@ public enum Win32Dialog {
         var body: some View {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 8) {
-                    Text(prompt)
+                    L10nText(prompt)
                         .font(.system(size: 11))
                         .foregroundColor(Win32Colors.text)
                     Win32TextField(text: $model.query, autoFocus: .cursor)
@@ -168,7 +168,7 @@ public enum Win32Dialog {
             VStack(alignment: .leading, spacing: 8) {
                 ForEach(labels.indices, id: \.self) { i in
                     HStack(spacing: 6) {
-                        Text(labels[i] + ":")
+                        Text(L10n.shared.t(labels[i]) + ":")
                             .font(.system(size: 11))
                             .foregroundColor(Win32Colors.text)
                             .frame(width: 36, alignment: .leading)
@@ -233,7 +233,7 @@ public enum Win32Dialog {
 
         var body: some View {
             VStack(alignment: .leading, spacing: 8) {
-                Text(message)
+                L10nText(message)
                     .font(.system(size: 11))
                     .foregroundColor(Win32Colors.text)
                     .fixedSize(horizontal: false, vertical: true)
@@ -258,7 +258,7 @@ public enum Win32Dialog {
 
         var body: some View {
             VStack(alignment: .leading, spacing: 8) {
-                Text(verbatim: "Enter an Internet location to open here:\nFor example: http://www.server.com/file.mp3") // verbatim: no link
+                Text(verbatim: L10n.shared.t("Enter an Internet location to open here:\nFor example: http://www.server.com/file.mp3")) // verbatim: no link
                     .font(.system(size: 11))
                     .foregroundColor(Win32Colors.text)
                     .fixedSize(horizontal: false, vertical: true)
@@ -285,7 +285,7 @@ public enum Win32Dialog {
 
         var body: some View {
             VStack(alignment: .leading, spacing: 12) {
-                Text(message)
+                L10nText(message)
                     .font(.system(size: 11))
                     .foregroundColor(Win32Colors.text)
                     .fixedSize(horizontal: false, vertical: true)
@@ -314,7 +314,7 @@ public enum Win32Dialog {
             self.action = action
         }
 
-        func makeNSView(context: Context) -> Win32PushButton { Win32PushButton(title: title, isDefault: isDefault) }
+        func makeNSView(context: Context) -> Win32PushButton { Win32PushButton(title: L10n.shared.t(title), isDefault: isDefault) }
         func updateNSView(_ button: Win32PushButton, context: Context) { button.onPress = action }
         @available(macOS 13, *)
         func sizeThatFits(_ proposal: ProposedViewSize, nsView: Win32PushButton, context: Context) -> CGSize? {

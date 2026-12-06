@@ -87,7 +87,7 @@ struct BookmarksSection: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
                         if store.items.isEmpty {
-                            Text("(no bookmarks) — add with ⌥I or the playlist's \"Bookmark item(s)\"")
+                            L10nText("(no bookmarks) — add with ⌥I or the playlist's \"Bookmark item(s)\"")
                                 .font(.system(size: 11))
                                 .foregroundColor(Win32Colors.secondaryText)
                                 .padding(4)

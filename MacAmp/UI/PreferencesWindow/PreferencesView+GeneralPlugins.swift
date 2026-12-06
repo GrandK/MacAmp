@@ -116,7 +116,7 @@ extension PreferencesView {
                     }
                     .disabled(!enabled)
                     HStack(spacing: 6) {
-                        Text("Status: \(host.status(for: plugin))")
+                        L10nText("Status: \(host.status(for: plugin))")
                             .font(.system(size: 10))
                             .foregroundColor(Win32Colors.secondaryText)
                         Spacer()

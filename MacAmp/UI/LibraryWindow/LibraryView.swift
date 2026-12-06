@@ -244,7 +244,7 @@ struct SearchBar: View {
     var body: some View {
         let theme = GenexTheme.current
         HStack(spacing: 4) {
-            Text("Search:").font(.system(size: 11)).foregroundColor(theme.windowText)
+            L10nText("Search:").font(.system(size: 11)).foregroundColor(theme.windowText)
             TextField("", text: $text)
                 .textFieldStyle(.plain)
                 .font(.system(size: 11))
@@ -428,9 +428,9 @@ struct RadioPage: View {
         VStack(spacing: 3) {
             HStack(spacing: 4) {
                 SearchBar(text: $search).onSubmit { refresh() }
-                Text("Bandwidth:").font(.system(size: 11)).foregroundColor(theme.windowText)
+                L10nText("Bandwidth:").font(.system(size: 11)).foregroundColor(theme.windowText)
                 Win32ComboBox(selection: $bandwidth, options: RadioDirectory.Bandwidth.allCases.map { ($0, $0.rawValue) }, width: 90)
-                Text("Genre:").font(.system(size: 11)).foregroundColor(theme.windowText)
+                L10nText("Genre:").font(.system(size: 11)).foregroundColor(theme.windowText)
                 Win32ComboBox(selection: $genre, options: [("", "")] + genres.map { ($0, $0) }, width: 110)
             }
             MediaListView(rows: stations, columns: [("Name", 200, .leading, { $0.name }), ("Genre", 90, .leading, { $0.genre }),

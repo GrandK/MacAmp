@@ -53,7 +53,7 @@ public struct JumpToTimeView: View {
                 
                 let totalMin = Int(viewModel.totalDuration) / 60
                 let totalSec = Int(viewModel.totalDuration) % 60
-                Text("Track length: \(String(format: "%02d:%02d", totalMin, totalSec))")
+                L10nText("Track length: \(String(format: "%02d:%02d", totalMin, totalSec))")
                     .font(.system(size: 11))
                     .foregroundColor(Win32Colors.textDisabled)
             }
@@ -63,13 +63,13 @@ public struct JumpToTimeView: View {
                 HStack(spacing: 8) {
                     Spacer()
                     
-                    Text("Minutes:")
+                    L10nText("Minutes:")
                         .font(.system(size: 11))
                         .foregroundColor(Win32Colors.text)
                     
                     Win32NumberField(value: $viewModel.minutes, width: 44)
                     
-                    Text("Seconds:")
+                    L10nText("Seconds:")
                         .font(.system(size: 11))
                         .foregroundColor(Win32Colors.text)
                     

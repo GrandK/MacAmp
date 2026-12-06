@@ -329,18 +329,18 @@ private final class Remote {
             guard let self, let listener, listener === self.listener else { return }
             switch state {
             case .ready:
-                log("listening on port \(port)")
-                refreshLink()
+                self.log("listening on port \(self.port)")
+                self.refreshLink()
             case .failed(let error), .waiting(let error):
                 if case .posix(let code) = error, code == .EADDRINUSE {
-                    listenError = "Port \(port) is in use: choose another in Configure"
+                    self.listenError = "Port \(self.port) is in use: choose another in Configure"
                 } else {
-                    listenError = "Can't listen on port \(port): \(error.localizedDescription)"
+                    self.listenError = "Can't listen on port \(self.port): \(error.localizedDescription)"
                 }
-                log(listenError!)
+                self.log(self.listenError!)
                 listener.cancel()
                 self.listener = nil
-                refreshLink()
+                self.refreshLink()
             default:
                 break
             }
@@ -360,7 +360,7 @@ private final class Remote {
         clients.append(client)
         connection.stateUpdateHandler = { [weak self, weak client] state in
             switch state {
-            case .failed, .cancelled: if let self, let client { remove(client) }
+            case .failed, .cancelled: if let self, let client { self.remove(client) }
             default: break
             }
         }
@@ -370,9 +370,9 @@ private final class Remote {
 
     private static func bytes(_ host: NWEndpoint.Host) -> [UInt8] {
         switch host {
-        case .ipv4(let address): [UInt8](address.rawValue)
-        case .ipv6(let address): [UInt8](address.rawValue)
-        default: []
+        case .ipv4(let address): return [UInt8](address.rawValue)
+        case .ipv6(let address): return [UInt8](address.rawValue)
+        default: return []
         }
     }
 
@@ -420,9 +420,9 @@ private final class Remote {
             if let data { client.buffer.append(data) }
             if error != nil { return client.connection.cancel() }
             switch parseRequest(client.buffer) {
-            case .incomplete: done ? client.connection.cancel() : read(client)
-            case .bad(let status): respond(client, status)
-            case .done(let request): route(request, client)
+            case .incomplete: done ? client.connection.cancel() : self.read(client)
+            case .bad(let status): self.respond(client, status)
+            case .done(let request): self.route(request, client)
             }
         }
     }
@@ -499,7 +499,7 @@ private final class Remote {
     private func watchClose(_ client: Client) {
         client.connection.receive(minimumIncompleteLength: 1, maximumLength: Constants.readChunk) { [weak self, weak client] _, _, done, error in
             guard let self, let client else { return }
-            done || error != nil ? client.connection.cancel() : watchClose(client)
+            done || error != nil ? client.connection.cancel() : self.watchClose(client)
         }
     }
 

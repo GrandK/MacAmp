@@ -28,7 +28,7 @@ extension PreferencesView {
                         ))
                         .fixedSize() // inline "at [10] pixels", as in 2.95
                         Win32NumberField(value: $viewModel.windowSnapDistance, range: AppState.snapDistanceRange, width: 28)
-                        Text("pixels").font(.system(size: 11)).foregroundColor(Win32Colors.text)
+                        L10nText("pixels").font(.system(size: 11)).foregroundColor(Win32Colors.text)
                         Spacer()
                     }
                     Win32Checkbox("Use bitmap font for main title display", isOn: .init(
@@ -37,7 +37,7 @@ extension PreferencesView {
                     ))
                     Win32Checkbox("Show numbers in Playlist", isOn: $viewModel.showNumbersInPlaylist)
                     HStack(spacing: 6) {
-                        Text("Playlist font size").font(.system(size: 11)).foregroundColor(Win32Colors.text)
+                        L10nText("Playlist font size").font(.system(size: 11)).foregroundColor(Win32Colors.text)
                         Win32NumberField(value: Binding(
                             get: { PersistenceManager.shared.state.playlistFontSize },
                             set: {
@@ -71,7 +71,7 @@ extension PreferencesView {
                 VStack(alignment: .leading, spacing: 4) {
                     let customTitleFont = viewModel.marqueeFontMode == .desktop
                     HStack(spacing: 6) {
-                        Text("Song title font:")
+                        L10nText("Song title font:")
                             .font(.system(size: 11))
                             .foregroundColor(customTitleFont ? Win32Colors.text : Win32Colors.textDisabled)
                         Win32ComboBox(selection: $viewModel.desktopFontFamily,
@@ -80,7 +80,7 @@ extension PreferencesView {
                     }
                     .disabled(!customTitleFont)
                     HStack(spacing: 12) {
-                        Text("Interface scale:").font(.system(size: 11)).foregroundColor(Win32Colors.text).fixedSize()
+                        L10nText("Interface scale:").font(.system(size: 11)).foregroundColor(Win32Colors.text).fixedSize()
                         ForEach(InterfaceScale.allCases, id: \.rawValue) { scale in
                             Win32RadioButton("\(scale.rawValue)%", isSelected: viewModel.interfaceScale == scale) { viewModel.interfaceScale = scale }
                                 .fixedSize()
@@ -128,7 +128,7 @@ extension PreferencesView {
                         viewModel.visualizerMode = .off
                     }
                     HStack(spacing: 6) {
-                        Text("Refresh rate:").font(.system(size: 11)).foregroundColor(Win32Colors.text)
+                        L10nText("Refresh rate:").font(.system(size: 11)).foregroundColor(Win32Colors.text)
                         Win32Slider(value: Binding(
                             get: { PersistenceManager.shared.state.visualizerFPS },
                             set: { value in
@@ -137,7 +137,7 @@ extension PreferencesView {
                                 PersistenceManager.shared.scheduleSave()
                             }), in: 10...40, step: 5)
                             .frame(width: 140)
-                        Text("\(Int(PersistenceManager.shared.state.visualizerFPS))fps")
+                        L10nText("\(Int(PersistenceManager.shared.state.visualizerFPS))fps")
                             .font(.system(size: 11)).foregroundColor(Win32Colors.text)
                     }
                 }
@@ -162,7 +162,7 @@ extension PreferencesView {
                                                      options: ScopeStyle.allCases.map { (value: $0, title: $0.title) }, width: 130))
             }
             
-            Text("Tip: right-click the visualizer in the main window for the same options.")
+            L10nText("Tip: right-click the visualizer in the main window for the same options.")
                 .font(.system(size: 10))
                 .foregroundColor(Win32Colors.secondaryText)
         }
@@ -186,7 +186,7 @@ extension PreferencesView {
                 VStack(alignment: .leading, spacing: 5) {
                     Win32Checkbox("Enable Global Hotkeys", isOn: $viewModel.isGlobalHotkeysEnabled)
                     
-                    Text("Control playback from any application when MacAmp is in background:")
+                    L10nText("Control playback from any application when MacAmp is in background:")
                         .font(.system(size: 11))
                         .foregroundColor(Win32Colors.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)
@@ -201,7 +201,7 @@ extension PreferencesView {
                     .modifier(Win32SunkenBorder())
                     
                     if viewModel.isGlobalHotkeysEnabled && !hotkeysController.unavailableHotkeys.isEmpty {
-                        Text("Already used by another application: \(hotkeysController.unavailableHotkeys.joined(separator: ", "))")
+                        L10nText("Already used by another application: \(hotkeysController.unavailableHotkeys.joined(separator: ", "))")
                             .font(.system(size: 11))
                             .foregroundColor(.orange)
                     }
@@ -209,7 +209,7 @@ extension PreferencesView {
             }
             
             Win32GroupBox("Media Keys") {
-                Text("Hardware media keys (F7, F8, F9), AirPods and headphone controls work globally. No special permissions are required.")
+                L10nText("Hardware media keys (F7, F8, F9), AirPods and headphone controls work globally. No special permissions are required.")
                     .font(.system(size: 11))
                     .foregroundColor(Win32Colors.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
@@ -258,13 +258,13 @@ extension PreferencesView {
             Win32GroupBox("MacAmp: playback") {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack {
-                        Text("Fade out on Pause/Stop:").font(.system(size: 11)).foregroundColor(Win32Colors.text)
+                        L10nText("Fade out on Pause/Stop:").font(.system(size: 11)).foregroundColor(Win32Colors.text)
                         Spacer()
-                        Text("\(Int(viewModel.audioFadeOutDurationMs)) ms").font(.system(size: 11, design: .monospaced)).foregroundColor(Win32Colors.text)
+                        L10nText("\(Int(viewModel.audioFadeOutDurationMs)) ms").font(.system(size: 11, design: .monospaced)).foregroundColor(Win32Colors.text)
                     }
                     Win32Slider(value: $viewModel.audioFadeOutDurationMs, in: 0...2000, step: 50)
                     HStack {
-                        Text("Crossfade between tracks:").font(.system(size: 11)).foregroundColor(Win32Colors.text)
+                        L10nText("Crossfade between tracks:").font(.system(size: 11)).foregroundColor(Win32Colors.text)
                         Spacer()
                         Text(viewModel.crossfadeSeconds > 0 ? "\(Int(viewModel.crossfadeSeconds)) s" : "Off")
                             .font(.system(size: 11, design: .monospaced)).foregroundColor(Win32Colors.text)
@@ -298,9 +298,9 @@ extension PreferencesView {
                             }
                         ), in: 0...1, step: 0.05)
                         HStack {
-                            Text("Slow").font(.system(size: 11)).foregroundColor(Win32Colors.text)
+                            L10nText("Slow").font(.system(size: 11)).foregroundColor(Win32Colors.text)
                             Spacer()
-                            Text("Fast").font(.system(size: 11)).foregroundColor(Win32Colors.text)
+                            L10nText("Fast").font(.system(size: 11)).foregroundColor(Win32Colors.text)
                         }
                         note("The shuffle morph rate controls how new songs are picked when in shuffle mode. In slow morph mode, a slight variation of the same playlist is played each time through, whereas on fast shuffle mode major changes happen each time through.\nThe default is very close to 'Fast'.")
                     }

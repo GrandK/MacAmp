@@ -99,7 +99,7 @@ public class PreferencesWindowController: NSWindowController, NSWindowDelegate {
             backing: .buffered,
             defer: false
         )
-        window.title = "MacAmp Preferences"
+        window.title = L10n.shared.t("MacAmp Preferences")
         window.isReleasedWhenClosed = false
         window.center()
         

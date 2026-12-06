@@ -36,7 +36,7 @@ struct FileTypesSection: View {
                     if let error = icons.lastError {
                         Text(error).font(.system(size: 10)).foregroundColor(.red).fixedSize(horizontal: false, vertical: true)
                     } else if !icons.canChangeIcons {
-                        Text("Icons can be changed in local builds only")
+                        L10nText("Icons can be changed in local builds only")
                             .font(.system(size: 10)).foregroundColor(Win32Colors.secondaryText).fixedSize(horizontal: false, vertical: true)
                     }
                     Win32Checkbox("Register types on MacAmp start", isOn: Binding(
@@ -51,7 +51,7 @@ struct FileTypesSection: View {
                         get: { enqueueByDefault },
                         set: { enqueueByDefault = $0; PersistenceManager.shared.state.enqueueAsDefaultAction = $0; PersistenceManager.shared.saveSession() }
                     ))
-                    Text("Finder: right-click ▸ Services ▸ Play / Enqueue in MacAmp")
+                    L10nText("Finder: right-click ▸ Services ▸ Play / Enqueue in MacAmp")
                         .font(.system(size: 10))
                         .foregroundColor(Win32Colors.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)
@@ -176,6 +176,7 @@ struct AgentSection: View {
 
 // MARK: - Setup (Winamp "Winamp setup" page)
 struct SetupSection: View {
+    @ObservedObject private var lang = L10n.shared
     @State private var offline = PersistenceManager.shared.state.networkOffline
     @State private var proxy = PersistenceManager.shared.state.httpProxy
     @State private var checksForUpdates = PersistenceManager.shared.state.checkForUpdates
@@ -201,7 +202,7 @@ struct SetupSection: View {
                                         }
                                     ))
                                     if !proxy.trimmingCharacters(in: .whitespaces).isEmpty && MacAmpNetwork.parseProxy(proxy) == nil {
-                                        Text("Use the form server:port, e.g. proxy.example.com:8080")
+                                        L10nText("Use the form server:port, e.g. proxy.example.com:8080")
                                             .font(.system(size: 10)).foregroundColor(.red)
                                     }
                                 }
@@ -226,12 +227,12 @@ struct SetupSection: View {
             }
             Win32GroupBox("Cache") {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Converted plug-in files and Subsonic tracks are kept here so they play at once next time.")
+                    L10nText("Converted plug-in files and Subsonic tracks are kept here so they play at once next time.")
                         .font(.system(size: 10))
                         .foregroundColor(Win32Colors.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)
                     HStack(spacing: 6) {
-                        Text("Maximum size:").font(.system(size: 11)).foregroundColor(Win32Colors.text)
+                        L10nText("Maximum size:").font(.system(size: 11)).foregroundColor(Win32Colors.text)
                         Win32ComboBox(selection: Binding(
                             get: { cacheLimit },
                             set: { newLimit in
@@ -245,7 +246,7 @@ struct SetupSection: View {
                         Spacer()
                     }
                     HStack(spacing: 6) {
-                        Text("In use: \(CacheStore.formattedSize(cacheInUse))")
+                        Text(lang.t("In use:") + " " + CacheStore.formattedSize(cacheInUse))
                             .font(.system(size: 11))
                             .foregroundColor(Win32Colors.text)
                         Spacer()
@@ -255,6 +256,12 @@ struct SetupSection: View {
                         }
                         .disabled(cacheInUse == 0)
                     }
+                }
+            }
+            Win32GroupBox("Language") {
+                HStack(spacing: 16) {
+                    Win32RadioButton("English", isSelected: lang.code == L10n.english) { lang.set(L10n.english) }
+                    Win32RadioButton("Русский", isSelected: lang.code == L10n.russian) { lang.set(L10n.russian) }
                 }
             }
         }

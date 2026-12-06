@@ -57,7 +57,7 @@ public class JumpToTimeWindowController: NSWindowController, NSWindowDelegate {
             backing: .buffered,
             defer: false
         )
-        window.title = "Jump to time"
+        window.title = L10n.shared.t("Jump to time")
         window.isReleasedWhenClosed = false
         window.center()
         

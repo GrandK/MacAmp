@@ -14,25 +14,27 @@ public enum PrefTreeItem: String, CaseIterable, Identifiable {
     public var id: String { rawValue }
     
     public var title: String {
+        let english: String
         switch self {
-        case .setup: return "Setup"
-        case .fileTypes: return "File types"
-        case .agent: return "Agent"
-        case .options: return "Options"
-        case .display: return "Display"
-        case .visualization, .visPlugin: return "Visualization"
-        case .shuffle: return "Shuffle"
-        case .video: return "Video"
-        case .library: return "Library"
-        case .cdRipping: return "CD Ripping"
-        case .plugins: return "Plug-ins"
-        case .input: return "Input"
-        case .output: return "Output"
-        case .dsp: return "DSP/Effect"
-        case .general: return "General Purpose"
-        case .skins: return "Skins"
-        case .bookmarks: return "Bookmarks"
+        case .setup: english = "Setup"
+        case .fileTypes: english = "File types"
+        case .agent: english = "Agent"
+        case .options: english = "Options"
+        case .display: english = "Display"
+        case .visualization, .visPlugin: english = "Visualization"
+        case .shuffle: english = "Shuffle"
+        case .video: english = "Video"
+        case .library: english = "Library"
+        case .cdRipping: english = "CD Ripping"
+        case .plugins: english = "Plug-ins"
+        case .input: english = "Input"
+        case .output: english = "Output"
+        case .dsp: english = "DSP/Effect"
+        case .general: english = "General Purpose"
+        case .skins: english = "Skins"
+        case .bookmarks: english = "Bookmarks"
         }
+        return L10n.shared.t(english)
     }
     
     /// The node this page hangs under; nil for top-level nodes.
@@ -83,6 +85,7 @@ public struct TreeConnector: View {
 // MARK: - Preferences View
 public struct PreferencesView: View {
     @ObservedObject public var viewModel: PreferencesViewModel
+    @ObservedObject private var lang = L10n.shared
     @ObservedObject var hotkeysController = GlobalHotkeysController.shared
     public var onClose: (() -> Void)?
     /// Set: this view is a plug-in's Configure window, not the Preferences page tree
@@ -113,7 +116,8 @@ public struct PreferencesView: View {
     }
 
     private var pages: some View {
-        HStack(spacing: 8) {
+        let _ = lang.code
+        return HStack(spacing: 8) {
             // Left Column: Classic Win32 TreeView & Close Button
             VStack(alignment: .center, spacing: 6) {
                 // White Sunken TreeView Box

@@ -383,7 +383,7 @@ public final class RetroVisualizerView: NSView {
             item.state = palette == current ? .on : .off
             colors.addItem(item)
         }
-        let colorsItem = NSMenuItem(title: "Colors", action: nil, keyEquivalent: "")
+        let colorsItem = NSMenuItem(title: L10n.shared.t("Colors"), action: nil, keyEquivalent: "")
         colorsItem.submenu = colors
         menu.addItem(.separator())
         menu.addItem(colorsItem)

@@ -86,10 +86,10 @@ private func channelWeights(_ format: AVAudioFormat) -> [Double] {
     guard found.count == count else { return even }
     return found.map { label in
         switch label {
-        case kAudioChannelLabel_LFEScreen, kAudioChannelLabel_LFE2: 0
+        case kAudioChannelLabel_LFEScreen, kAudioChannelLabel_LFE2: return 0
         case kAudioChannelLabel_LeftSurround, kAudioChannelLabel_RightSurround, kAudioChannelLabel_RearSurroundLeft,
-             kAudioChannelLabel_RearSurroundRight, kAudioChannelLabel_LeftSurroundDirect, kAudioChannelLabel_RightSurroundDirect: 1.41
-        default: 1
+             kAudioChannelLabel_RearSurroundRight, kAudioChannelLabel_LeftSurroundDirect, kAudioChannelLabel_RightSurroundDirect: return 1.41
+        default: return 1
         }
     }
 }

@@ -39,6 +39,8 @@ public struct AppState: Codable {
     public var networkOfflineStorage: Bool? = nil
     public var httpProxyStorage: String? = nil
     public var showMenuBarIconStorage: Bool? = nil
+    /// "en" or "ru". Nil keeps the Winamp 2.95 English text.
+    public var uiLanguageStorage: String? = nil
     /// Winamp "File icon" / "Playlist icon" choice: kind -> winamp.exe icon resource ID
     public var documentIconIDs: [String: Int] {
         get { documentIconIDsStorage ?? [:] }
@@ -48,6 +50,11 @@ public struct AppState: Codable {
     public var networkOffline: Bool {
         get { networkOfflineStorage ?? false }
         set { networkOfflineStorage = newValue }
+    }
+    /// Preferences ▸ Setup ▸ Language. English until the user picks Russian.
+    public var uiLanguage: String {
+        get { uiLanguageStorage == "ru" ? "ru" : "en" }
+        set { uiLanguageStorage = newValue }
     }
     /// Winamp "Check for new versions of Winamp at startup"
     public var checkForUpdatesStorage: Bool? = nil

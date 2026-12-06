@@ -27,18 +27,18 @@ extension PlayerCoordinator {
     
     /// Winamp 2.x "Visualization" menu: right-click on the visualizer and Options ▸ Visualization.
     public func buildVisualizationMenu() -> NSMenu {
-        let menu = NSMenu(title: "Visualization")
+        let menu = NSMenu(title: L10n.shared.t("Visualization"))
         let vis = mainView.visualizer
         let options = vis.options
         
         func item(_ title: String, checked: Bool, _ action: @escaping () -> Void) -> NSMenuItem {
-            let menuItem = Win32ClosureMenuItem(title: title, handler: action)
+            let menuItem = Win32ClosureMenuItem(title: L10n.shared.t(title), handler: action)
             menuItem.state = checked ? .on : .off
             return menuItem
         }
         func submenu(_ title: String, _ items: [NSMenuItem]) -> NSMenuItem {
-            let parent = NSMenuItem(title: title, action: nil, keyEquivalent: "")
-            let sub = NSMenu(title: title)
+            let parent = NSMenuItem(title: L10n.shared.t(title), action: nil, keyEquivalent: "")
+            let sub = NSMenu(title: L10n.shared.t(title))
             items.forEach { sub.addItem($0) }
             parent.submenu = sub
             return parent
@@ -80,7 +80,7 @@ extension PlayerCoordinator {
     // MARK: - Context Menu
     /// Skins ▸ as in 2.95: Skin Browser, <Base Skin>, installed skins, << Get more skins! >>; then MacAmp's file actions.
     public func buildSkinsSubmenu() -> NSMenu {
-        let skinsMenu = NSMenu(title: "Skins")
+        let skinsMenu = NSMenu(title: L10n.shared.t("Skins"))
         skinsMenu.autoenablesItems = false
         skinsMenu.addItem(menuItem("Skin Browser...", #selector(handleSkinBrowser), key: "s", mods: [.option]))
         skinsMenu.addItem(.separator())
@@ -103,7 +103,7 @@ extension PlayerCoordinator {
         skinsMenu.addItem(.separator())
         skinsMenu.addItem(menuItem("Load Skin...", #selector(handleLoadSkin)))
         if !installedSkins.isEmpty {
-            let deleteMenu = NSMenu(title: "Delete Skin")
+            let deleteMenu = NSMenu(title: L10n.shared.t("Delete Skin"))
             for skinURL in installedSkins {
                 let delItem = menuItem(SkinManager.listName(for: skinURL), #selector(handleDeleteSkin(_:)))
                 delItem.representedObject = skinURL
@@ -116,7 +116,7 @@ extension PlayerCoordinator {
     }
     
     public func buildAudioOutputSubmenu() -> NSMenu {
-        let menu = NSMenu(title: "Audio Output")
+        let menu = NSMenu(title: L10n.shared.t("Audio Output"))
         
         let defaultName = AudioDeviceManager.shared.defaultDevice?.name ?? "System Output"
         let isDefaultActive = (AudioDeviceManager.shared.selectedDeviceUID == nil)
@@ -176,7 +176,7 @@ extension PlayerCoordinator {
     /// One menu item targeting the coordinator (key equivalents are shown like Winamp's; plain letters have no modifier).
     func menuItem(_ title: String, _ action: Selector?, key: String = "", mods: NSEvent.ModifierFlags = [],
                   checked: Bool = false, enabled: Bool = true) -> NSMenuItem {
-        let item = NSMenuItem(title: title, action: action, keyEquivalent: key)
+        let item = NSMenuItem(title: L10n.shared.t(title), action: action, keyEquivalent: key)
         item.keyEquivalentModifierMask = mods
         item.target = self
         item.state = checked ? .on : .off
@@ -185,14 +185,14 @@ extension PlayerCoordinator {
     }
     
     func submenuItem(_ title: String, _ submenu: NSMenu) -> NSMenuItem {
-        let item = NSMenuItem(title: title, action: nil, keyEquivalent: "")
+        let item = NSMenuItem(title: L10n.shared.t(title), action: nil, keyEquivalent: "")
         item.submenu = submenu
         return item
     }
     
     /// Winamp 2.95 main menu (lightning bolt / right click), same order and shortcuts (docs/UI-screens/menu*.png).
     public func buildWinampMenu() -> NSMenu {
-        let menu = NSMenu(title: "Winamp Menu")
+        let menu = NSMenu(title: L10n.shared.t("Winamp Menu"))
         menu.autoenablesItems = false
         menu.addItem(menuItem("MacAmp...", #selector(handleAbout)))
         menu.addItem(.separator())
@@ -226,7 +226,7 @@ extension PlayerCoordinator {
     }
     
     func buildPlayMenu() -> NSMenu {
-        let menu = NSMenu(title: "Play")
+        let menu = NSMenu(title: L10n.shared.t("Play"))
         menu.autoenablesItems = false
         menu.addItem(menuItem("File...", #selector(handlePlayFile), key: "l"))
         menu.addItem(menuItem("Location...", #selector(handlePlayURL), key: "l", mods: [.control]))
@@ -242,7 +242,7 @@ extension PlayerCoordinator {
             menu.addItem(item)
         }
         menu.addItem(.separator())
-        let bookmarks = NSMenu(title: "Bookmark")
+        let bookmarks = NSMenu(title: L10n.shared.t("Bookmark"))
         menu.addItem(submenuItem("Bookmark", bookmarks))
         for bookmark in BookmarkStore.shared.items {
             let item = menuItem(bookmark.title, #selector(handleBookmarkSelected(_:)))
@@ -256,7 +256,7 @@ extension PlayerCoordinator {
     }
     
     func buildOptionsMenu() -> NSMenu {
-        let menu = NSMenu(title: "Options")
+        let menu = NSMenu(title: L10n.shared.t("Options"))
         menu.autoenablesItems = false
         let remaining = mainView.timeDisplay.mode == .remaining
         menu.addItem(menuItem("Preferences...", #selector(handlePreferences), key: "p", mods: [.control]))
@@ -278,7 +278,7 @@ extension PlayerCoordinator {
     }
     
     func buildPlaybackMenu() -> NSMenu {
-        let menu = NSMenu(title: "Playback")
+        let menu = NSMenu(title: L10n.shared.t("Playback"))
         menu.autoenablesItems = false
         menu.addItem(menuItem("Previous", #selector(handlePrev), key: "z"))
         menu.addItem(menuItem("Play", #selector(handlePlay), key: "x"))
@@ -301,7 +301,7 @@ extension PlayerCoordinator {
     
     /// Visualization ▸ as in 2.95; the "plug-in" is MacAmp's Retro Visualizer Studio.
     func buildVisualizationPluginMenu() -> NSMenu {
-        let menu = NSMenu(title: "Visualization")
+        let menu = NSMenu(title: L10n.shared.t("Visualization"))
         menu.autoenablesItems = false
         menu.addItem(menuItem("Visualization options...", #selector(handleVisualizationOptions), key: "o", mods: [.option]))
         menu.addItem(.separator())

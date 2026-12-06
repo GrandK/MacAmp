@@ -115,13 +115,13 @@ extension RetroVisualizerView {
         if currentPreset == .avs, avsView != nil { return avsMenu() }
         let menu = NSMenu()
         menu.autoenablesItems = false // "Fullscreen" as AVS titles it, not AppKit's "Enter Full Screen"
-        let fullScreen = NSMenuItem(title: "Fullscreen", action: #selector(NSWindow.toggleFullScreen(_:)), keyEquivalent: "")
+        let fullScreen = NSMenuItem(title: L10n.shared.t("Fullscreen"), action: #selector(NSWindow.toggleFullScreen(_:)), keyEquivalent: "")
         fullScreen.target = window
         menu.addItem(fullScreen)
         menu.addItem(.separator())
         if currentPreset == .milkdrop {
             // Where AVS has its editor: a search over all the presets, too many to scroll through
-            let find = NSMenuItem(title: "Find Preset…", action: #selector(findMilkdropPreset), keyEquivalent: "")
+            let find = NSMenuItem(title: L10n.shared.t("Find Preset…"), action: #selector(findMilkdropPreset), keyEquivalent: "")
             find.target = self
             find.isEnabled = milkdropView?.presets.isEmpty == false
             menu.insertItem(find, at: 1)
@@ -130,7 +130,7 @@ extension RetroVisualizerView {
             return menu
         }
         let presets = NSMenu()
-        let presetsItem = NSMenuItem(title: "Presets", action: nil, keyEquivalent: "")
+        let presetsItem = NSMenuItem(title: L10n.shared.t("Presets"), action: nil, keyEquivalent: "")
         presetsItem.submenu = presets
         menu.addItem(presetsItem)
         if currentPreset.isBuiltIn {
@@ -146,7 +146,7 @@ extension RetroVisualizerView {
         }
         menu.addItem(.separator())
         for factor in [1, 2, 4] {
-            let item = NSMenuItem(title: "Zoom \(factor)×", action: #selector(zoomGoom(_:)), keyEquivalent: "")
+            let item = NSMenuItem(title: L10n.shared.t("Zoom \(factor)×"), action: #selector(zoomGoom(_:)), keyEquivalent: "")
             item.target = self
             item.tag = factor
             menu.addItem(item)

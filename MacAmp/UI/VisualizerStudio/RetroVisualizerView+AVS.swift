@@ -103,10 +103,10 @@ extension RetroVisualizerView {
     func avsMenu() -> NSMenu {
         let menu = NSMenu()
         menu.autoenablesItems = false
-        let fullScreen = NSMenuItem(title: "Fullscreen", action: #selector(NSWindow.toggleFullScreen(_:)), keyEquivalent: "")
+        let fullScreen = NSMenuItem(title: L10n.shared.t("Fullscreen"), action: #selector(NSWindow.toggleFullScreen(_:)), keyEquivalent: "")
         fullScreen.target = window
         menu.addItem(fullScreen)
-        let editor = NSMenuItem(title: "AVS Editor", action: #selector(PlayerCoordinator.handleConfigureVisPlugin), keyEquivalent: "")
+        let editor = NSMenuItem(title: L10n.shared.t("AVS Editor"), action: #selector(PlayerCoordinator.handleConfigureVisPlugin), keyEquivalent: "")
         editor.target = PlayerCoordinator.shared
         menu.addItem(editor)
         menu.addItem(.separator())

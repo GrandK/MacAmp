@@ -249,7 +249,7 @@ public struct TrackInfoView: View {
                         .lineLimit(1)
                 }
                 if meta.isReadOnly {
-                    Text("Read-only file")
+                    L10nText("Read-only file")
                         .font(.system(size: 11))
                         .foregroundColor(.red)
                 }
@@ -328,7 +328,7 @@ public struct TrackInfoView: View {
                         .aspectRatio(contentMode: .fit)
                         .padding(2)
                 } else {
-                    Text("No\npicture")
+                    L10nText("No\npicture")
                         .font(.system(size: 9))
                         .multilineTextAlignment(.center)
                         .foregroundColor(Win32Colors.textDisabled)
@@ -377,7 +377,7 @@ public struct TrackInfoView: View {
             // MacAmp addition: step through the playlist without closing the box
             Win32ArrowButton("Prev", direction: .left, width: 62) { viewModel.prevTrack() }
                 .disabled(viewModel.trackIndex <= 0)
-            Text("\(viewModel.trackIndex + 1) of \(viewModel.totalTracks)")
+            L10nText("\(viewModel.trackIndex + 1) of \(viewModel.totalTracks)")
                 .font(.system(size: 11))
                 .foregroundColor(Win32Colors.text)
                 .fixedSize()
@@ -392,7 +392,7 @@ public struct TrackInfoView: View {
     private let headerHeight: CGFloat = 22
     
     private func label(_ text: String) -> some View {
-        Text(text)
+        L10nText(text)
             .font(.system(size: 11))
             .foregroundColor(Win32Colors.text)
             .fixedSize()

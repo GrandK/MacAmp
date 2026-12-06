@@ -74,16 +74,16 @@ public struct AboutView: View {
             Spacer(minLength: 4)
             
             VStack(spacing: 3) {
-                Text("Copyright © 1997-2003 Nullsoft, Inc.")
+                L10nText("Copyright © 1997-2003 Nullsoft, Inc.")
                     .font(.system(size: 11))
                     .foregroundColor(Win32Colors.text)
                 
-                Text("MacAmp v\(AppConstants.App.version) (macOS), based on \(AppConstants.App.basedOn)")
+                L10nText("MacAmp v\(AppConstants.App.version) (macOS), based on \(AppConstants.App.basedOn)")
                     .font(.system(size: 11))
                     .foregroundColor(Win32Colors.text)
                 
                 HStack(spacing: 4) {
-                    Text("Visit")
+                    L10nText("Visit")
                         .font(.system(size: 11))
                         .foregroundColor(Win32Colors.text)
                     
@@ -92,7 +92,7 @@ public struct AboutView: View {
                         .font(.system(size: 11))
                         .macampUnderlined()
                     
-                    Text("for updates.")
+                    L10nText("for updates.")
                         .font(.system(size: 11))
                         .foregroundColor(Win32Colors.text)
                 }
@@ -109,50 +109,50 @@ public struct AboutView: View {
     private var creditsTabContent: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 6) {
-                Text("MacAmp \(AppConstants.App.version) for macOS")
+                L10nText("MacAmp \(AppConstants.App.version) for macOS")
                     .font(.system(size: 12, weight: .bold))
                     .foregroundColor(.blue)
                 
-                Text("Pixel-perfect \(AppConstants.App.basedOn) reproduction on Swift, AppKit & SwiftUI.\nAudio Engine: AVAudioEngine 10-Band EQ & 60fps FFT spectrum/waveform.\nSkin Engine: Classic WSZ/BMP decompilation with dynamic REGION transparency.")
+                L10nText("Pixel-perfect \(AppConstants.App.basedOn) reproduction on Swift, AppKit & SwiftUI.\nAudio Engine: AVAudioEngine 10-Band EQ & 60fps FFT spectrum/waveform.\nSkin Engine: Classic WSZ/BMP decompilation with dynamic REGION transparency.")
                     .font(.system(size: 11))
                     .foregroundColor(Win32Colors.text)
                     .padding(.bottom, 4)
                 
                 Divider()
                 
-                Text("Original Nullsoft Winamp 2.x Team:")
+                L10nText("Original Nullsoft Winamp 2.x Team:")
                     .font(.system(size: 11, weight: .bold))
                     .foregroundColor(Win32Colors.text)
                 
-                Text("Code: Justin Frankel, Christophe Thibault, Brennan Underwood, Francis Gastellu, Peter Pawlowski\nArt & UI: Steve Gedikian\nIntro voice: JJ McKay (\"Winamp, it really whips the llama's ass!\")\nBaby llama: Allison Saunders\nPCM EQ magic: 4Front Technologies / George Yohng\nMikMod plug-in: Jake Stine\nThe rest O Nullsoft: Tom Pepper, Ryan Geiss, 'Tag' Loomis, Jonathan Ward, Steven Blumenfeld, Chris Amen, Michael 'Mig' Gerard, David Biderman, Simon Gibson, Juman Tang")
+                L10nText("Code: Justin Frankel, Christophe Thibault, Brennan Underwood, Francis Gastellu, Peter Pawlowski\nArt & UI: Steve Gedikian\nIntro voice: JJ McKay (\"Winamp, it really whips the llama's ass!\")\nBaby llama: Allison Saunders\nPCM EQ magic: 4Front Technologies / George Yohng\nMikMod plug-in: Jake Stine\nThe rest O Nullsoft: Tom Pepper, Ryan Geiss, 'Tag' Loomis, Jonathan Ward, Steven Blumenfeld, Chris Amen, Michael 'Mig' Gerard, David Biderman, Simon Gibson, Juman Tang")
                     .font(.system(size: 10))
                     .foregroundColor(Win32Colors.text)
 
                 // The FFmpeg plug-in is LGPL: its notice and where the source is (also inside the plug-in)
-                Text("FFmpeg plug-in (in_ffmpeg): FFmpeg by the FFmpeg developers, LGPL v2.1 or later; for Ogg Vorbis and MP3 ripping with LAME (LGPL) and libogg / libvorbis (BSD, © Xiph.Org Foundation). Licenses inside the plug-in.\nSource: https://ffmpeg.org, https://lame.sourceforge.io, https://xiph.org — built by MacAmp's scripts/build_ffmpeg_plugin.sh, unmodified.")
+                L10nText("FFmpeg plug-in (in_ffmpeg): FFmpeg by the FFmpeg developers, LGPL v2.1 or later; for Ogg Vorbis and MP3 ripping with LAME (LGPL) and libogg / libvorbis (BSD, © Xiph.Org Foundation). Licenses inside the plug-in.\nSource: https://ffmpeg.org, https://lame.sourceforge.io, https://xiph.org — built by MacAmp's scripts/build_ffmpeg_plugin.sh, unmodified.")
                     .font(.system(size: 10))
                     .foregroundColor(Win32Colors.text)
                     .textSelection(.enabled)
 
                 // libopenmpt is BSD 3-clause: its notice travels with the binary (also inside the plug-in)
-                Text("Module plug-in (in_mod): libopenmpt, copyright © 2004–2026 OpenMPT Project Developers and Contributors, © 1997–2003 Olivier Lapicque, BSD 3-clause license (LICENSE.libopenmpt.txt in the plug-in).\nSource: https://lib.openmpt.org — built by MacAmp's scripts/build_mod_plugin.sh, unmodified.")
+                L10nText("Module plug-in (in_mod): libopenmpt, copyright © 2004–2026 OpenMPT Project Developers and Contributors, © 1997–2003 Olivier Lapicque, BSD 3-clause license (LICENSE.libopenmpt.txt in the plug-in).\nSource: https://lib.openmpt.org — built by MacAmp's scripts/build_mod_plugin.sh, unmodified.")
                     .font(.system(size: 10))
                     .foregroundColor(Win32Colors.text)
                     .textSelection(.enabled)
 
                 // projectM is LGPL and linked dynamically: the library inside the app can be replaced by a build of the same version
-                Text("MilkDrop: projectM 4.1.8, copyright © 2003–2009 projectM Team, LGPL 2.1 or later. The license (projectM-LGPL-2.1.txt) and corresponding modified source (projectM-source.tar.gz) are in MacAmp.app/Contents/Resources.")
+                L10nText("MilkDrop: projectM 4.1.8, copyright © 2003–2009 projectM Team, LGPL 2.1 or later. The license (projectM-LGPL-2.1.txt) and corresponding modified source (projectM-source.tar.gz) are in MacAmp.app/Contents/Resources.")
                     .font(.system(size: 10))
                     .foregroundColor(Win32Colors.text)
                     .textSelection(.enabled)
 
-                Text("What A Goom! v1.99.4 by Jean-Christophe Hoelt (Jeko) and Fred Howell, LGPL. The license (GOOM-LICENSE.txt) and corresponding modified source (GOOM-source.zip) are in MacAmp.app/Contents/Resources.")
+                L10nText("What A Goom! v1.99.4 by Jean-Christophe Hoelt (Jeko) and Fred Howell, LGPL. The license (GOOM-LICENSE.txt) and corresponding modified source (GOOM-source.zip) are in MacAmp.app/Contents/Resources.")
                     .font(.system(size: 10))
                     .foregroundColor(Win32Colors.text)
                     .textSelection(.enabled)
 
                 // BSD-3: the notice travels with the binary; the Nullsoft name is attribution here, not endorsement
-                Text("Advanced Visualization Studio: based on the AVS 2.81d source released by Nullsoft in 2005 (copyright © 2005 Nullsoft, Inc., BSD license) through the libavs fork by grandchild and contributors, modified for macOS; EEL2 by Cockos (zlib); sse2neon, JSON for Modern C++, pevents, stb_image (MIT). Presets from the same source release. The licenses are in MacAmp.app/Contents/Resources/AVS-LICENSES.txt.")
+                L10nText("Advanced Visualization Studio: based on the AVS 2.81d source released by Nullsoft in 2005 (copyright © 2005 Nullsoft, Inc., BSD license) through the libavs fork by grandchild and contributors, modified for macOS; EEL2 by Cockos (zlib); sse2neon, JSON for Modern C++, pevents, stb_image (MIT). Presets from the same source release. The licenses are in MacAmp.app/Contents/Resources/AVS-LICENSES.txt.")
                     .font(.system(size: 10))
                     .foregroundColor(Win32Colors.text)
                     .textSelection(.enabled)
@@ -170,7 +170,7 @@ public struct AboutView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 4) {
                 ForEach(AboutShortcuts.sections, id: \.title) { section in
-                    Text("*** \(section.title) ***")
+                    L10nText("*** \(section.title) ***")
                         .font(.system(size: 11, weight: .bold))
                         .padding(.top, 6)
                     ForEach(section.rows, id: \.action) { row in shortcutRow(row.keys, row.action) }
@@ -202,17 +202,17 @@ public struct AboutView: View {
     private var historyTabContent: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 6) {
-                Text("\(AppConstants.App.basedOn) (Canonical Baseline):")
+                L10nText("\(AppConstants.App.basedOn) (Canonical Baseline):")
                     .font(.system(size: 11, weight: .bold))
-                Text("* Full classic 275x116 window layout with 275x14 shade mode.\n* 10-band graphic equalizer with preamp and dynamic frequency response curve.\n* Real-time 60fps spectrum analyzer and oscilloscope.\n* Authentic pseudo-random shuffle memory.\n* WSZ/ZIP skin loader with REGION.TXT transparency masking.")
+                L10nText("* Full classic 275x116 window layout with 275x14 shade mode.\n* 10-band graphic equalizer with preamp and dynamic frequency response curve.\n* Real-time 60fps spectrum analyzer and oscilloscope.\n* Authentic pseudo-random shuffle memory.\n* WSZ/ZIP skin loader with REGION.TXT transparency masking.")
                     .font(.system(size: 10, design: .monospaced))
                     .foregroundColor(Win32Colors.text)
                 
                 Divider()
                 
-                Text("MacAmp \(AppConstants.App.version) for macOS:")
+                L10nText("MacAmp \(AppConstants.App.version) for macOS:")
                     .font(.system(size: 11, weight: .bold))
-                Text("* Built specifically for modern macOS (Apple Silicon & Intel).\n* Pixel-perfect 1x and 2x Retina scale factors.\n* Magnetic window docking with edge-snapping and unified dragging.\n* Integrated ID3v1/ID3v2 MPEG Audio Info editor (⌥3).\n* Winamp Preferences dialog (⌘, / ⌃P).")
+                L10nText("* Built specifically for modern macOS (Apple Silicon & Intel).\n* Pixel-perfect 1x and 2x Retina scale factors.\n* Magnetic window docking with edge-snapping and unified dragging.\n* Integrated ID3v1/ID3v2 MPEG Audio Info editor (⌥3).\n* Winamp Preferences dialog (⌘, / ⌃P).")
                     .font(.system(size: 10, design: .monospaced))
                     .foregroundColor(Win32Colors.text)
             }

@@ -320,7 +320,7 @@ final class AVSEditorWindowController: NSWindowController, NSWindowDelegate {
     private init() {
         let window = NSWindow(contentRect: NSRect(origin: .zero, size: Self.size),
                               styleMask: [.titled, .closable, .miniaturizable], backing: .buffered, defer: false)
-        window.title = "Winamp AVS Editor"
+        window.title = L10n.shared.t("Winamp AVS Editor")
         window.isReleasedWhenClosed = false
         window.hidesOnDeactivate = false
         super.init(window: window)
@@ -605,7 +605,7 @@ struct AVSParameterPanel: View {
         let count = model.listLength(p.id, path)
         return VStack(alignment: .leading, spacing: 4) {
             HStack {
-                Text("\(name) (\(count))")
+                L10nText("\(name) (\(count))")
                 Win32Button("+", width: 22, height: 18) { model.addListElement(p.id, path) }
                     .disabled(p.info.children_length_max > 0 && count >= Int(p.info.children_length_max))
                 Win32Button("-", width: 22, height: 18) { model.removeListElement(p.id, path) }

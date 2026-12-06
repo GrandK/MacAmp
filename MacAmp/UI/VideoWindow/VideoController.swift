@@ -352,7 +352,7 @@ final class VideoController: NSObject, AVPlayerItemLegibleOutputPushDelegate {
                 item.state = track.id == chosenAudioID() ? .on : .off
                 tracks.addItem(item)
             }
-            let item = NSMenuItem(title: "Audio track", action: nil, keyEquivalent: "")
+            let item = NSMenuItem(title: L10n.shared.t("Audio track"), action: nil, keyEquivalent: "")
             item.submenu = tracks
             menu.addItem(item)
         }
@@ -366,14 +366,14 @@ final class VideoController: NSObject, AVPlayerItemLegibleOutputPushDelegate {
                 item.state = choice == currentSubtitle ? .on : .off
                 subs.addItem(item)
             }
-            let item = NSMenuItem(title: "Subtitles", action: nil, keyEquivalent: "")
+            let item = NSMenuItem(title: L10n.shared.t("Subtitles"), action: nil, keyEquivalent: "")
             item.submenu = subs
             menu.addItem(item)
         }
         if audioTracks.count > 1 || !subtitleChoices.isEmpty { menu.addItem(.separator()) }
         add("Video options...") { PreferencesWindow.show(treeItem: .video) }
         menu.addItem(.separator())
-        let main = NSMenuItem(title: "MacAmp", action: nil, keyEquivalent: "")
+        let main = NSMenuItem(title: L10n.shared.t("MacAmp"), action: nil, keyEquivalent: "")
         main.submenu = coordinator.buildWinampMenu()
         menu.addItem(main)
         return menu

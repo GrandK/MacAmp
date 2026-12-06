@@ -91,7 +91,7 @@ public struct JumpToFileView: View {
         VStack(alignment: .leading, spacing: 8) {
             // Search Input Row
             HStack(spacing: 8) {
-                Text("Search for file:")
+                L10nText("Search for file:")
                     .font(.system(size: 11))
                     .foregroundColor(Win32Colors.text)
                 
@@ -104,7 +104,7 @@ public struct JumpToFileView: View {
                 ScrollView {
                     LazyVStack(spacing: 0) {
                         if viewModel.filteredTracks.isEmpty {
-                            Text("No tracks found")
+                            L10nText("No tracks found")
                                 .font(.system(size: 11))
                                 .foregroundColor(Win32Colors.textDisabled)
                                 .frame(maxWidth: .infinity, alignment: .center)

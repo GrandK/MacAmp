@@ -25,7 +25,7 @@ extension PlayerCoordinator {
     /// Winamp's "Open Directory": folders, with its "Recurse subdirectories" box (remembered) under the Mac panel
     func chooseDirectories() -> [URL]? {
         let panel = NSOpenPanel()
-        panel.title = "Open Directory"
+        panel.title = L10n.shared.t("Open Directory")
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.allowsMultipleSelection = true

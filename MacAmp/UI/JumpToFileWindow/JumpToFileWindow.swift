@@ -69,7 +69,7 @@ public class JumpToFileWindowController: NSWindowController, NSWindowDelegate {
             backing: .buffered,
             defer: false
         )
-        window.title = "Jump to file"
+        window.title = L10n.shared.t("Jump to file")
         window.isReleasedWhenClosed = false
         window.minSize = NSSize(width: 360, height: 260)
         window.center()

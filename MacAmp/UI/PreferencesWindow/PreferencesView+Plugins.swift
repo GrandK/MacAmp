@@ -144,7 +144,7 @@ extension PreferencesView {
             VStack(alignment: .leading, spacing: 5) {
                 note("Play writes the playlist, from the selected track to the end, into audio files instead of playing it. Stop cancels.")
                 HStack(spacing: 6) {
-                    Text("Folder:").font(.system(size: 11)).foregroundColor(Win32Colors.text)
+                    L10nText("Folder:").font(.system(size: 11)).foregroundColor(Win32Colors.text)
                     Text(state.diskWriterFolder.path)
                         .font(.system(size: 11))
                         .foregroundColor(Win32Colors.text)
@@ -157,7 +157,7 @@ extension PreferencesView {
                     Win32Button("Browse...", width: 76) { chooseDiskWriterFolder() }
                 }
                 HStack(spacing: 6) {
-                    Text("Format:").font(.system(size: 11)).foregroundColor(Win32Colors.text)
+                    L10nText("Format:").font(.system(size: 11)).foregroundColor(Win32Colors.text)
                     Win32ComboBox(selection: Binding(
                         get: { PersistenceManager.shared.state.diskWriterFormat },
                         set: { format in
@@ -208,7 +208,7 @@ extension PreferencesView {
     private var milkdropSection: some View {
         Win32GroupBox("Milkdrop (modern)") {
             VStack(alignment: .leading, spacing: 5) {
-                Text("In every Studio mode: right-click for presets, , / . previous / next preset, Space the next mode, F or ⌥Return full screen, Esc close. MilkDrop lists its presets by folder, with Find Preset. Get presets: projectM's Cream of the Crop (9,795 presets); open it with MacAmp to install.")
+                L10nText("In every Studio mode: right-click for presets, , / . previous / next preset, Space the next mode, F or ⌥Return full screen, Esc close. MilkDrop lists its presets by folder, with Find Preset. Get presets: projectM's Cream of the Crop (9,795 presets); open it with MacAmp to install.")
                     .font(.system(size: 11)).foregroundColor(Win32Colors.text)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 6) {
@@ -222,7 +222,7 @@ extension PreferencesView {
                 Win32Checkbox("Random order", isOn: setting(\.milkdropShuffle))
                 Win32Checkbox("Sharp Retina rendering (slower; applies when Milkdrop is selected again)", isOn: setting(\.milkdropRetina))
                 HStack(spacing: 6) {
-                    Text("Next preset after:").font(.system(size: 11)).foregroundColor(Win32Colors.text)
+                    L10nText("Next preset after:").font(.system(size: 11)).foregroundColor(Win32Colors.text)
                     Win32ComboBox(selection: setting(\.milkdropSeconds),
                                   options: [15, 30, 60, 120, 300].map { (value: $0, title: "\($0) seconds") }, width: 120)
                     Spacer()
@@ -238,7 +238,7 @@ extension PreferencesView {
                 HStack(spacing: 6) {
                     Win32Checkbox("Randomly switch presets every", isOn: setting(\.avsRandomSwitch))
                     Win32NumberField(value: setting(\.avsRandomSeconds), range: AppState.avsRandomSecondsRange)
-                    Text("seconds").font(.system(size: 11)).foregroundColor(Win32Colors.text)
+                    L10nText("seconds").font(.system(size: 11)).foregroundColor(Win32Colors.text)
                     Spacer()
                 }
                 HStack(spacing: 6) {
@@ -263,7 +263,7 @@ extension PreferencesView {
                 goomResolution("Height", setting(\.goomOptions.height), range: GoomOptions.heights)
                 Win32Checkbox("CinemaScope", isOn: setting(\.goomOptions.cinemascope))
                 HStack {
-                    Text("Frame rate limit").font(.system(size: 11)).foregroundColor(Win32Colors.text)
+                    L10nText("Frame rate limit").font(.system(size: 11)).foregroundColor(Win32Colors.text)
                     Win32ComboBox(selection: setting(\.goomOptions.frameRate) { _ in
                         PlayerCoordinator.shared.visualizerStudioWindow?.studioView.updateAnimation()
                     }, options: GoomOptions.frameRates.map { (value: $0, title: $0 == 0 ? "None" : "\($0) FPS") }, width: 85)
@@ -286,7 +286,7 @@ extension PreferencesView {
                         in: Double(range.lowerBound)...Double(range.upperBound), step: 1)
                 .accessibilityLabel(title)
                 .accessibilityValue("\(value.wrappedValue) pixels")
-            Text("\(value.wrappedValue) px").monospacedDigit().frame(width: 42, alignment: .trailing)
+            L10nText("\(value.wrappedValue) px").monospacedDigit().frame(width: 42, alignment: .trailing)
         }
         .font(.system(size: 11))
         .foregroundColor(Win32Colors.text)
@@ -322,7 +322,7 @@ extension PreferencesView {
                             viewModel.selectOutputDevice(uid: nil)
                         }
                         
-                        Text("  Currently active: [\(defaultTransport)] \(defaultName)")
+                        L10nText("  Currently active: [\(defaultTransport)] \(defaultName)")
                             .font(.system(size: 10))
                             .foregroundColor(Win32Colors.secondaryText)
                             .padding(.leading, 18)
@@ -337,7 +337,7 @@ extension PreferencesView {
                                     viewModel.selectOutputDevice(uid: device.uid)
                                 }
                                 if device.isDefault {
-                                    Text("(macOS Default)")
+                                    L10nText("(macOS Default)")
                                         .font(.system(size: 10, weight: .bold))
                                         .foregroundColor(Win32Colors.secondaryText)
                                 }
@@ -399,7 +399,7 @@ extension PreferencesView {
                     // Pitch Shift
                     VStack(alignment: .leading, spacing: 3) {
                         HStack {
-                            Text("Pitch Shift:")
+                            L10nText("Pitch Shift:")
                                 .font(.system(size: 11))
                                 .foregroundColor(Win32Colors.text)
                             Spacer()
@@ -415,7 +415,7 @@ extension PreferencesView {
                     // Tempo / Playback Rate
                     VStack(alignment: .leading, spacing: 3) {
                         HStack {
-                            Text("Playback Speed / Tempo:")
+                            L10nText("Playback Speed / Tempo:")
                                 .font(.system(size: 11))
                                 .foregroundColor(Win32Colors.text)
                             Spacer()
@@ -434,11 +434,11 @@ extension PreferencesView {
                     // Reverb Mix
                     VStack(alignment: .leading, spacing: 3) {
                         HStack {
-                            Text("Reverb Wet / Dry Blend:")
+                            L10nText("Reverb Wet / Dry Blend:")
                                 .font(.system(size: 11))
                                 .foregroundColor(Win32Colors.text)
                             Spacer()
-                            Text("\(Int(viewModel.dspReverbMix))%")
+                            L10nText("\(Int(viewModel.dspReverbMix))%")
                                 .font(.system(size: 11, weight: .bold, design: .monospaced))
                                 .foregroundColor(Win32Colors.text)
                         }
@@ -447,7 +447,7 @@ extension PreferencesView {
                     }
                     
                     // Reverb Presets
-                    Text("Acoustic Preset:")
+                    L10nText("Acoustic Preset:")
                         .font(.system(size: 11))
                         .foregroundColor(Win32Colors.text)
                     

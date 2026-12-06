@@ -4,7 +4,7 @@ import Foundation
 
 extension PlaylistWindowView {
     private func createMenuItem(title: String, action: Selector, keyEquivalent: String = "") -> NSMenuItem {
-        let item = NSMenuItem(title: title, action: action, keyEquivalent: keyEquivalent)
+        let item = NSMenuItem(title: L10n.shared.t(title), action: action, keyEquivalent: keyEquivalent)
         item.target = self
         return item
     }
@@ -169,7 +169,7 @@ extension PlaylistWindowView {
     }
     
     private func showRemoveMiscSubmenu(at button: NSView) {
-        let menu = NSMenu(title: "Remove Misc")
+        let menu = NSMenu(title: L10n.shared.t("Remove Misc"))
         menu.autoenablesItems = false
         menu.addItem(createMenuItem(title: "Remove Dead Files", action: #selector(handleRemoveDeadFiles)))
         menu.addItem(createMenuItem(title: "Remove Duplicates", action: #selector(handleRemoveDuplicates)))
@@ -180,7 +180,7 @@ extension PlaylistWindowView {
     }
     
     private func showSortSubmenu(at button: NSView) {
-        let menu = NSMenu(title: "Sort")
+        let menu = NSMenu(title: L10n.shared.t("Sort"))
         menu.autoenablesItems = false
         menu.addItem(createMenuItem(title: "Sort list by title", action: #selector(handleSortTitle)))
         menu.addItem(createMenuItem(title: "Sort list by filename", action: #selector(handleSortFilename)))
@@ -192,7 +192,7 @@ extension PlaylistWindowView {
     }
     
     private func showMiscOptionsSubmenu(at button: NSView) {
-        let menu = NSMenu(title: "Misc Options")
+        let menu = NSMenu(title: L10n.shared.t("Misc Options"))
         menu.autoenablesItems = false
         menu.addItem(createMenuItem(title: "Generate HTML playlist", action: #selector(handleGenerateHTML)))
         menu.addItem(createMenuItem(title: "Read extended info on selection", action: #selector(handleReadExtendedInfo)))
@@ -506,9 +506,9 @@ extension PlaylistWindowView {
             }
             
             // Winamp 2.95 playlist item menu (docs/UI-screens/playlist item menu.png)
-            let menu = NSMenu(title: "Track Context Menu")
+            let menu = NSMenu(title: L10n.shared.t("Track Context Menu"))
             func add(_ title: String, _ action: Selector, _ key: String = "", _ mods: NSEvent.ModifierFlags = []) {
-                let item = NSMenuItem(title: title, action: action, keyEquivalent: key)
+                let item = NSMenuItem(title: L10n.shared.t(title), action: action, keyEquivalent: key)
                 item.keyEquivalentModifierMask = mods
                 item.target = self
                 menu.addItem(item)

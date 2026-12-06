@@ -42,7 +42,7 @@ public class TrackInfoWindowController: NSWindowController, NSWindowDelegate {
             backing: .buffered,
             defer: false
         )
-        window.title = "MPEG file info box + ID3 tag editor"
+        window.title = L10n.shared.t("MPEG file info box + ID3 tag editor")
         window.isReleasedWhenClosed = false
         window.center()
         

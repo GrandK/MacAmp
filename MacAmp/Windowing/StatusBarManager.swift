@@ -33,6 +33,13 @@ public final class StatusBarManager: NSObject, NSMenuDelegate {
         DispatchQueue.main.async { NSApp.activate(ignoringOtherApps: true) }
     }
 
+    /// Preferences changed the language: the menu was built with the previous titles.
+    public func rebuildMenu() {
+        guard let item = statusItem else { return }
+        item.menu = buildMenu()
+        updateStatus()
+    }
+
     public func setup() {
         guard statusItem == nil else { return }
         
@@ -55,11 +62,11 @@ public final class StatusBarManager: NSObject, NSMenuDelegate {
     }
     
     public func buildMenu() -> NSMenu {
-        let menu = NSMenu(title: "MacAmp Status Menu")
+        let menu = NSMenu(title: L10n.shared.t("MacAmp Status Menu"))
         menu.delegate = self
         
         // 1. Current track title header
-        let trackTitle = NSMenuItem(title: "MacAmp \(AppConstants.App.version)", action: nil, keyEquivalent: "")
+        let trackTitle = NSMenuItem(title: L10n.shared.t("MacAmp \(AppConstants.App.version)"), action: nil, keyEquivalent: "")
         trackTitle.isEnabled = false
         trackTitle.view = titleView
         menu.addItem(trackTitle)
@@ -67,47 +74,47 @@ public final class StatusBarManager: NSObject, NSMenuDelegate {
         menu.addItem(NSMenuItem.separator())
         
         // 2. Play / Pause
-        let ppItem = NSMenuItem(title: "Play", action: #selector(handlePlayPause), keyEquivalent: "")
+        let ppItem = NSMenuItem(title: L10n.shared.t("Play"), action: #selector(handlePlayPause), keyEquivalent: "")
         ppItem.target = self
         self.playPauseItem = ppItem
         menu.addItem(ppItem)
         
         // 3. Stop
-        let stopItem = NSMenuItem(title: "Stop", action: #selector(handleStop), keyEquivalent: "")
+        let stopItem = NSMenuItem(title: L10n.shared.t("Stop"), action: #selector(handleStop), keyEquivalent: "")
         stopItem.target = self
         menu.addItem(stopItem)
         
         // 4. Previous / Next
-        let prevItem = NSMenuItem(title: "Previous Track", action: #selector(handlePrev), keyEquivalent: "")
+        let prevItem = NSMenuItem(title: L10n.shared.t("Previous Track"), action: #selector(handlePrev), keyEquivalent: "")
         prevItem.target = self
         menu.addItem(prevItem)
         
-        let nextItem = NSMenuItem(title: "Next Track", action: #selector(handleNext), keyEquivalent: "")
+        let nextItem = NSMenuItem(title: L10n.shared.t("Next Track"), action: #selector(handleNext), keyEquivalent: "")
         nextItem.target = self
         menu.addItem(nextItem)
         
         menu.addItem(NSMenuItem.separator())
         
         // 5. Show/Hide Windows
-        let toggleWinItem = NSMenuItem(title: "Bring MacAmp to Front", action: #selector(handleToggleWindows), keyEquivalent: "")
+        let toggleWinItem = NSMenuItem(title: L10n.shared.t("Bring MacAmp to Front"), action: #selector(handleToggleWindows), keyEquivalent: "")
         toggleWinItem.target = self
         menu.addItem(toggleWinItem)
         
         // 6. Preferences
-        let prefsItem = NSMenuItem(title: "Preferences...", action: #selector(handlePreferences), keyEquivalent: "p")
+        let prefsItem = NSMenuItem(title: L10n.shared.t("Preferences..."), action: #selector(handlePreferences), keyEquivalent: "p")
         prefsItem.keyEquivalentModifierMask = [.control]
         prefsItem.target = self
         menu.addItem(prefsItem)
         
         // 7. About
-        let aboutItem = NSMenuItem(title: "About MacAmp...", action: #selector(handleAbout), keyEquivalent: "")
+        let aboutItem = NSMenuItem(title: L10n.shared.t("About MacAmp..."), action: #selector(handleAbout), keyEquivalent: "")
         aboutItem.target = self
         menu.addItem(aboutItem)
         
         menu.addItem(NSMenuItem.separator())
         
         // 8. Quit
-        let quitItem = NSMenuItem(title: "Quit MacAmp", action: #selector(handleQuit), keyEquivalent: "q")
+        let quitItem = NSMenuItem(title: L10n.shared.t("Quit MacAmp"), action: #selector(handleQuit), keyEquivalent: "q")
         quitItem.target = self
         menu.addItem(quitItem)
         
@@ -176,7 +183,7 @@ public final class StatusBarManager: NSObject, NSMenuDelegate {
             statusItem?.button?.toolTip = "MacAmp \(AppConstants.App.version)"
         }
         
-        playPauseItem?.title = isPlaying ? "Pause" : "Play"
+        playPauseItem?.title = L10n.shared.t(isPlaying ? "Pause" : "Play")
     }
     
     @objc private func handlePlayPause() {

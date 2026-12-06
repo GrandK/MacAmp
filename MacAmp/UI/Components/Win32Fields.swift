@@ -230,14 +230,14 @@ public struct Win32ComboBox<Value: Hashable>: View {
         Button(action: showMenu) {
             HStack(spacing: 0) {
                 if label != "" {
-                    Text(currentTitle)
+                    L10nText(currentTitle)
                         .font(.system(size: 11))
                         .foregroundColor(isEnabled ? Win32Colors.text : Win32Colors.textDisabled)
                         .lineLimit(1)
                         .padding(.horizontal, 4)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                Text("▼")
+                L10nText("▼")
                     .font(.system(size: 7))
                     .foregroundColor(isEnabled ? Win32Colors.text : Win32Colors.textDisabled)
                     .frame(width: 16, height: 16)
@@ -277,7 +277,7 @@ final class Win32ClosureMenuItem: NSMenuItem {
     
     init(title: String, handler: @escaping () -> Void) {
         self.handler = handler
-        super.init(title: title, action: #selector(run), keyEquivalent: "")
+        super.init(title: L10n.shared.t(title), action: #selector(run), keyEquivalent: "")
         self.target = self
     }
     

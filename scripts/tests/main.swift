@@ -11,6 +11,7 @@ print("━━━━━━━━━━━━━━━━━━━━━━━━�
 print("⚡ MacAmp Test Runner — Phase 2 Verification Suite")
 print("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
 
+l10nTests()
 skinTests()
 playlistTests()
 windowTests()

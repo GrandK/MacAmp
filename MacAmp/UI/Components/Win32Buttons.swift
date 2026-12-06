@@ -25,7 +25,7 @@ public struct Win32Button: View {
         // After the click is handled: an action that opens a modal dialog would otherwise hold the button pressed.
         // A run loop block, not the main queue, which a modal dialog opened from one of its blocks would stall.
         let button = Button(action: { RunLoop.main.perform(inModes: [.common], block: action) }) {
-            Text(title)
+            L10nText(title)
                 .font(.system(size: 11))
                 .multilineTextAlignment(.center)
                 .foregroundColor(isEnabled ? Win32Colors.text : Win32Colors.textDisabled)
@@ -82,7 +82,7 @@ public struct Win32GroupBox<Content: View>: View {
             .padding(.top, 6)
             
             // Label with background matching dialogBg to cleanly interrupt the top etched border
-            Text(label)
+            L10nText(label)
                 .font(.system(size: 11))
                 .foregroundColor(Win32Colors.text)
                 .padding(.horizontal, 4)
@@ -135,7 +135,7 @@ public struct Win32Checkbox: View {
                     }
                 }
                 
-                Text(label)
+                L10nText(label)
                     .font(.system(size: 11))
                     .foregroundColor(Win32Colors.text)
                 
@@ -178,7 +178,7 @@ public struct Win32RadioButton: View {
                     }
                 }
                 
-                Text(label)
+                L10nText(label)
                     .font(.system(size: 11))
                     .foregroundColor(Win32Colors.text)
                 
@@ -210,7 +210,7 @@ public struct Win32ArrowButton: View {
         Button(action: action) {
             HStack(spacing: 5) {
                 if direction == .left { Win32TriangleIcon(.left) }
-                Text(title)
+                L10nText(title)
                     .font(.system(size: 11))
                     .foregroundColor(isEnabled ? Win32Colors.text : Win32Colors.textDisabled)
                 if direction == .right { Win32TriangleIcon(.right) }
