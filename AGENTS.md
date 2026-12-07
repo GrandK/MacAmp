@@ -58,7 +58,7 @@ the bottom of the matching Preferences page; no anachronisms. Work items: the pl
 ## Project Structure
 ```
 MacAmp/
-├── Core/                  # AppConstants, Enums, PlayerCoordinator extensions, Plugins (+Kinds/Capabilities/GeneralPlugins+Process+Log+Player+Playlist/PluginWindows), hotkeys, file types, document icons, UpdateChecker (MacAmp's update dialogs on top of the AppUpdater package's UpdaterCore: github.com/alexrel/AppUpdater, local checkout ../AppUpdater; change the mechanism there, tag a version, update the package here)
+├── Core/                  # AppConstants, Enums, PlayerCoordinator extensions, Plugins (+Kinds/Capabilities/GeneralPlugins+Process+Log+Player+Playlist/PluginWindows), hotkeys, file types, document icons, UpdateChecker (MacAmp's update dialogs on top of UpdaterCore, vendored in Packages/AppUpdater from alexrel/AppUpdater 1.0.0 so Xcode 14.2 can build it; the published package requires Swift tools 6.0)
 ├── Skin/                  # SkinLoader, SkinManager, SkinModel, SpriteCatalog (on-the-fly WSZ/BMP engine)
 ├── Audio/                 # AudioEngine (+Playback/Visualizer/Streaming/Fades/DSP/Output), TrackMetadata, AudioMetadataService (+ID3v1/ID3v2, AudioMetadataTypes), EqualizerPresets, FFTAnalyzer
 ├── Playlist/              # PlaylistModel (selection, authentic shuffle/repeat), PlaylistIO (M3U/PLS/XSPF), CueSheet, Bookmarks
