@@ -1,13 +1,18 @@
 # MacAmp
 
+**[English](README.md) · [Русский](README.ru.md)**
+
 > Winamp 2.95 for the Mac: the classic skinned player, pixel for pixel, in Swift with AppKit and SwiftUI.
 
 MacAmp is the simple, familiar Winamp on macOS. It starts fast, plays your music and stays out of the way:
 the same windows, skins, menus, Preferences, dialogs and hotkeys as Winamp 2.95, and almost no CPU while idle
 (paused ≈ 0.01%, playing with the visualizer ≈ 2–3% on an M1). Modern things live under the hood.
 
-**Download:** [latest release](https://github.com/alexrel/macamp/releases/latest) (DMG, Apple Silicon and Intel,
-macOS 12 Monterey or later).
+**This repository** builds and runs on macOS 12 Monterey or later, on Apple Silicon and Intel.
+The interface stays English until you choose Russian in **Preferences ▸ Setup ▸ Language**
+(after the switch: **Настройки ▸ Установка ▸ Язык**). There is no release DMG here yet;
+`./build.sh dmg` writes `build/MacAmp.dmg`. Releases of the original project:
+[alexrel/macamp](https://github.com/alexrel/macamp/releases/latest).
 
 <p align="center"><img src=".github/readme/skins.webp" width="820" alt="MacAmp main window, equalizer and playlist docked together, fanned out in different classic skins"></p>
 
@@ -33,6 +38,8 @@ with ID3v1 and ID3v2 side by side, the Media Library and the About box with the 
   with M3U/PLS playlists of the rip.
 - **Media Library** with local media, playlists, Internet Radio and your Subsonic server (Navidrome, Gonic, Airsonic); **Minibrowser** and **Video** window.
 - **Visualizer:** spectrum and oscilloscope in the main window, full-screen Visualizer Studio, MilkDrop through projectM, What A Goom! 1.99.4, and Advanced Visualization Studio 2.81d with its editor.
+- **Language:** English is the Winamp 2.95 text. Russian is chosen in **Preferences ▸ Setup ▸ Language**.
+  Menus, Preferences, dialogs and window titles follow that choice. Lettering drawn in the skin stays English.
 - **Track Info** with ID3 tag editing, Winamp-style Preferences, About, context menus and the 2.95 hotkeys
   (on any keyboard layout), global hotkeys and media keys.
 - **Plug-ins:** the optional FFmpeg plug-in plays MKV/WebM/AVI/WMV and WMA/APE/WavPack, the Module plug-in
@@ -75,8 +82,9 @@ MacAmp is not signed with an Apple Developer ID, so macOS can't verify it on fir
 1. Open the DMG and drag **MacAmp** to **Applications**. Don't run it from Downloads: macOS starts
    downloaded apps from a read-only location, and the document icon chooser (Preferences ▸ Setup ▸
    File types) can't change icons from there.
-2. Launch MacAmp. When macOS says it can't verify the developer, open **System Settings ▸ Privacy &
-   Security** and click **Open Anyway**.
+2. Launch MacAmp. When macOS says it can't verify the developer, click **Open Anyway**:
+   on macOS 12 in **System Preferences ▸ Security & Privacy ▸ General**,
+   on macOS 13 and later in **System Settings ▸ Privacy & Security**.
 
    Or remove the quarantine flag in Terminal:
 
@@ -116,7 +124,7 @@ Requires Xcode 14.2 or later and CMake 3.21 or later. The first build downloads 
 ```bash
 ./build.sh            # Debug build
 ./build.sh run        # build and run the player
-./build.sh dmg        # Release build (Apple Silicon + Intel) packed into build/MacAmp-<version>.dmg
+./build.sh dmg        # Release build (Apple Silicon + Intel) packed into build/MacAmp.dmg
 ./build.sh test       # run the test suite
 scripts/build_ffmpeg_plugin.sh   # the optional FFmpeg plug-in
 ```
