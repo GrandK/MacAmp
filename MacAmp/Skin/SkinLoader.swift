@@ -29,6 +29,22 @@ public class SkinLoader {
         let skinDir = resolveSkinDirectory(from: rootDir)
         let skinName = url.deletingPathExtension().lastPathComponent
         let skin = Skin(name: skinName)
+
+        // A .wal is a modern skin. A classic sheet named MAIN still wins, so a renamed .wsz keeps working.
+        if url.pathExtension.lowercased() == AppConstants.Skins.modernExtension {
+            if let windows = ModernLayout.load(directory: skinDir), !hasClassicMain(in: skinDir) {
+                skin.modern = windows.player
+                skin.modernEqualizer = windows.equalizer
+                skin.modernPlaylist = windows.playlist
+                skin.maki = windows.maki
+                if let color = windows.textColor { skin.playlistStyle.normalColor = color }
+                if let color = windows.currentColor { skin.playlistStyle.currentColor = color }
+                if let color = windows.listBackground { skin.playlistStyle.normalBGColor = color }
+                if let color = windows.selectedBackground { skin.playlistStyle.selectedBGColor = color }
+                return skin
+            }
+            if !hasClassicMain(in: skinDir) { return nil }
+        }
         
         loadBitmaps(from: skinDir, into: skin)
         if url.pathExtension.lowercased() == AppConstants.Skins.hdExtension {
@@ -73,6 +89,14 @@ public class SkinLoader {
         return NSCursor(image: NSImage(cgImage: image, size: size), hotSpot: hotSpot)
     }
     
+    private func hasClassicMain(in dir: URL) -> Bool {
+        let files = (try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)) ?? []
+        return files.contains {
+            $0.deletingPathExtension().lastPathComponent.uppercased() == "MAIN"
+                && ["BMP", "PNG"].contains($0.pathExtension.uppercased())
+        }
+    }
+
     /// Resolves the actual folder containing the skin assets.
     /// Handles archives where assets were packed inside a subdirectory (e.g. intec/Main.bmp).
     private func resolveSkinDirectory(from dir: URL) -> URL {

@@ -31,8 +31,9 @@ extension PlaylistWindowView {
         window?.makeFirstResponder(self)
         let local = convert(event.locationInWindow, from: nil)
         let gripSize = AppConstants.Playlist.Layout.resizeGripSize
-        let topH = AppConstants.Playlist.Layout.topBarHeight
-        let botH = AppConstants.Playlist.Layout.bottomBarHeight
+        let chrome = chromeInsets()
+        let topH = isShadeMode ? AppConstants.Playlist.Layout.shadeHeight : chrome.top
+        let botH = isShadeMode ? 0 : chrome.bottom
         
         // 1. Check resize grip (bottom-right 20x20 in normal, right 20x14 in shade)
         let resizeRect = isShadeMode
@@ -44,10 +45,26 @@ extension PlaylistWindowView {
             return
         }
         
+        if let modern = SkinManager.shared.currentSkin?.modernPlaylist,
+           let item = modern.item(at: local, in: bounds.size) {
+            item.maki?.clicked()
+            switch item.action {
+            case "CLOSE": onClose?()
+            case "PLAY": onPlay?()
+            case "PAUSE": onPause?()
+            case "STOP": onStop?()
+            case "PREV", "PREVIOUS": onPrevious?()
+            case "NEXT": onNext?()
+            case "EJECT": onEject?()
+            default: break
+            }
+            return
+        }
+
         // 2. Titlebar double-click (toggles shade)
         let titleH = isShadeMode ? AppConstants.Playlist.Layout.shadeHeight : topH
         if event.clickCount == 2 && local.y <= titleH {
-            onToggleShade?()
+            if SkinManager.shared.currentSkin?.modernPlaylist == nil { onToggleShade?() }
             return
         }
         
@@ -66,7 +83,7 @@ extension PlaylistWindowView {
             width: AppConstants.Playlist.Layout.rightBorderWidth,
             height: bounds.height - topH - botH
         )
-        if scrollTrackRect.contains(local) {
+        if SkinManager.shared.currentSkin?.modernPlaylist == nil, scrollTrackRect.contains(local) {
             let rowH = AppConstants.Playlist.trackRowHeight
             let trackHeight = bounds.height - topH - botH
             let visibleRows = Int(trackHeight / rowH)
@@ -124,9 +141,9 @@ extension PlaylistWindowView {
         
         // 5. Track list click
         let listRect = NSRect(
-            x: AppConstants.Playlist.Layout.leftBorderWidth,
+            x: chrome.left,
             y: topH,
-            width: bounds.width - (AppConstants.Playlist.Layout.leftBorderWidth + AppConstants.Playlist.Layout.rightBorderWidth),
+            width: bounds.width - (chrome.left + chrome.right),
             height: bounds.height - topH - botH
         )
         if listRect.contains(local) {

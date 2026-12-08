@@ -281,6 +281,18 @@ public class WindowLayoutManager: NSObject {
         return result
     }
     
+    /// Both edges, keeping the top-left corner. Used when a modern skin is not 275×116.
+    public func setLogicalSize(_ id: WindowID, _ size: NSSize) {
+        guard let win = windows[id], size.width >= 1, size.height >= 1 else { return }
+        let scale = scale(for: id)
+        let newSize = frameSize(for: id, logical: size)
+        var frame = win.frame
+        frame.origin.y += frame.height - newSize.height
+        frame.size = newSize
+        win.setFrame(frame, display: true, animate: false)
+        win.updateContentScale(scale, logicalSize: size)
+    }
+
     public func handleWindowHeightChange(id: WindowID, newHeightUnscaled: CGFloat) {
         guard let win = windows[id] else { return }
         let scale = scale(for: id)

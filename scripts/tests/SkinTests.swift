@@ -1,4 +1,5 @@
 import Cocoa
+import ImageIO
 import Foundation
 import AVFoundation
 import CoreMedia
@@ -299,5 +300,62 @@ func skinTests() {
         assertEqual(rgb(3, 102), [41, 41, 64], "Inactive letters end at y 102")
         assertEqual(rgb(3, 95), rgb(193, 0), "Gap row between the letter strips is background")
         assertTrue(BMPDecoder.decodeRLE(Data("not a bitmap".utf8)) == nil, "Non-RLE data goes to ImageIO")
+    }
+
+    testGroup("Modern .wal skin") {
+        assertTrue(AppConstants.Audio.skinExtensions.contains("wal"), ".wal is a skin")
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("macamp-wal-\(UUID().uuidString)")
+        let folder = root.appendingPathComponent("skin")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        func png(_ size: CGSize, _ color: CGColor) throws -> Data {
+            let context = CGContext(data: nil, width: Int(size.width), height: Int(size.height), bitsPerComponent: 8,
+                                    bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(),
+                                    bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+            context.setFillColor(color)
+            context.fill(CGRect(origin: .zero, size: size))
+            let data = NSMutableData()
+            let dest = CGImageDestinationCreateWithData(data, "public.png" as CFString, 1, nil)!
+            CGImageDestinationAddImage(dest, context.makeImage()!, nil)
+            guard CGImageDestinationFinalize(dest) else { throw NSError(domain: "test", code: 1) }
+            return data as Data
+        }
+        try png(CGSize(width: 20, height: 12), CGColor(gray: 0.2, alpha: 1)).write(to: folder.appendingPathComponent("bg.png"))
+        try png(CGSize(width: 4, height: 4), CGColor(red: 1, green: 0, blue: 0, alpha: 1)).write(to: folder.appendingPathComponent("play.png"))
+        let xml = """
+        <?xml version="1.0"?>
+        <WinampAbstractionLayer>
+          <bitmap id="bg" file="bg.png"/>
+          <bitmap id="play" file="play.png"/>
+          <container id="main" default_visible="1">
+            <layout id="normal" background="bg">
+              <button id="Play" x="4" y="6" image="play" action="PLAY"/>
+              <button id="Next" x="4" y="6" image="play" action="NEXT"/>
+              <button id="Stop" x="4" y="6" image="play" action="STOP"/>
+            </layout>
+          </container>
+          <container id="EQ" default_visible="1">
+            <layout id="eq.normal" background="bg">
+              <slider action="EQ_BAND" param="1" x="1" y="1" w="2" h="8" thumb="play"/>
+            </layout>
+          </container>
+        </WinampAbstractionLayer>
+        """
+        try xml.write(to: folder.appendingPathComponent("skin.xml"), atomically: true, encoding: .utf8)
+        let wal = root.appendingPathComponent("Demo.wal")
+        let zip = Process()
+        zip.currentDirectoryURL = folder
+        zip.executableURL = URL(fileURLWithPath: "/usr/bin/zip")
+        zip.arguments = ["-q", wal.path, "skin.xml", "bg.png", "play.png"]
+        try zip.run()
+        zip.waitUntilExit()
+        assertEqual(zip.terminationStatus, 0, "The test skin packs")
+        let loaded = SkinLoader.shared.loadSkin(from: wal)
+        assertEqual(loaded?.modern?.size, CGSize(width: 20, height: 12) as CGSize?, "The window is the background")
+        let play = loaded?.modern?.items.last { $0.action == "PLAY" }
+        assertEqual(play?.frame, CGRect(x: 4, y: 6, width: 4, height: 4) as CGRect?, "The play button keeps its XML place and image size")
+        let band = loaded?.modernEqualizer?.items.last { $0.param == "1" }
+        assertEqual(band?.action, "EQ_BAND" as String?, "The equalizer window keeps its band slider")
+        assertTrue(MakiRuntime.selfCheck(), "A MAKI script can add two numbers")
     }
 }

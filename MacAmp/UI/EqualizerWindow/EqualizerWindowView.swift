@@ -412,9 +412,20 @@ public class EqualizerWindowView: WinampControlView {
     }
     
     // MARK: - Drawing Background & Spline Curve
+    func setModernActive(_ active: Bool) {
+        subviews.forEach { $0.isHidden = active }
+        needsDisplay = true
+    }
+
+    private var modernDrag: ModernItem?
+
     public override func draw(_ dirtyRect: NSRect) {
         guard let context = NSGraphicsContext.current?.cgContext else { return }
         context.interpolationQuality = .none
+        if let modern = SkinManager.shared.currentSkin?.modernEqualizer {
+            modern.draw(in: context, size: bounds.size) { self.modernFraction($0) }
+            return
+        }
         
         let isKey = drawsActiveTitleBar
         
@@ -447,6 +458,52 @@ public class EqualizerWindowView: WinampControlView {
         }
     }
     
+    private func modernFraction(_ item: ModernItem) -> Double {
+        if item.action == "PAN" { return (AudioEngine.shared.balance + 1) / 2 }
+        guard item.action == "EQ_BAND" else { return 0.5 }
+        let db: Double
+        if item.param == "preamp" {
+            db = preampSlider.value
+        } else if let band = Int(item.param ?? ""), bandSliders.indices.contains(band - 1) {
+            db = bandSliders[band - 1].value
+        } else {
+            db = 0
+        }
+        return (db - Double(AppConstants.Equalizer.minGainDb)) / Double(AppConstants.Equalizer.maxGainDb - AppConstants.Equalizer.minGainDb)
+    }
+
+    private func performModern(_ item: ModernItem, fraction: Double?) {
+        switch item.action {
+        case "EQ_BAND":
+            let span = Double(AppConstants.Equalizer.maxGainDb - AppConstants.Equalizer.minGainDb)
+            let db = Float(Double(AppConstants.Equalizer.minGainDb) + (fraction ?? 0) * span)
+            if item.param == "preamp" {
+                preampSlider.value = Double(db)
+                AudioEngine.shared.setPreamp(gainDb: db)
+                onBandAdjusted?("PREAMP", db)
+            } else if let band = Int(item.param ?? ""), bandSliders.indices.contains(band - 1) {
+                bandSliders[band - 1].value = Double(db)
+                AudioEngine.shared.setEQBand(index: band - 1, gainDb: db)
+                onBandAdjusted?("EQ", db)
+            }
+            needsDisplay = true
+        case "EQ_TOGGLE": onToggle.isOn.toggle()
+        case "EQ_AUTO": autoToggle.isOn.toggle()
+        case "PAN":
+            if let fraction { PlayerCoordinator.shared.setBalance(fraction * 2 - 1) }
+            needsDisplay = true
+        case "CLOSE": onClose?()
+        case "MENU" where item.param == "presets": showPresetsMenu()
+        default: break
+        }
+    }
+
+    private func sliderFraction(_ item: ModernItem, at point: CGPoint) -> Double {
+        let box = item.rect(in: bounds.size)
+        let fraction = item.vertical ? (box.maxY - point.y) / box.height : (point.x - box.minX) / box.width
+        return min(1, max(0, Double(fraction)))
+    }
+
     /// Computes and renders a smooth cubic spline curve connecting the 10 EQ band values inside the graph box.
     private func drawEQCurve(in context: CGContext, graphRect: NSRect) {
         guard onToggle.isOn else { return }
@@ -493,6 +550,25 @@ public class EqualizerWindowView: WinampControlView {
     
     // MARK: - Window Dragging
     public override func mouseDown(with event: NSEvent) {
+        if let modern = SkinManager.shared.currentSkin?.modernEqualizer {
+            let point = convert(event.locationInWindow, from: nil)
+            if let item = modern.item(at: point, in: bounds.size) {
+                if item.slider {
+                    modernDrag = item
+                    let fraction = sliderFraction(item, at: point)
+                    item.maki?.mouse(true)
+                    item.maki?.slider(fraction, finished: false)
+                    performModern(item, fraction: fraction)
+                } else {
+                    item.maki?.clicked()
+                    performModern(item, fraction: nil)
+                }
+            } else if let win = window as? WinampWindow {
+                win.startWindowDrag(with: event)
+                trackWindowDrag(with: event, in: win)
+            }
+            return
+        }
         if event.clickCount == 2 {
             let local = convert(event.locationInWindow, from: nil)
             if local.y <= AppConstants.Window.shadeHeight {
@@ -506,6 +582,23 @@ public class EqualizerWindowView: WinampControlView {
         if !PersistenceManager.shared.state.easyMove && convert(event.locationInWindow, from: nil).y > AppConstants.Window.shadeHeight { return }
         win.startWindowDrag(with: event)
         trackWindowDrag(with: event, in: win)
+    }
+
+    public override func mouseDragged(with event: NSEvent) {
+        guard let item = modernDrag else { return super.mouseDragged(with: event) }
+        let fraction = sliderFraction(item, at: convert(event.locationInWindow, from: nil))
+        item.maki?.slider(fraction, finished: false)
+        performModern(item, fraction: fraction)
+    }
+
+    public override func mouseUp(with event: NSEvent) {
+        if let item = modernDrag {
+            let fraction = sliderFraction(item, at: convert(event.locationInWindow, from: nil))
+            item.maki?.slider(fraction, finished: true)
+            item.maki?.mouse(false)
+        }
+        modernDrag = nil
+        super.mouseUp(with: event)
     }
     
     // MARK: - Context Menu

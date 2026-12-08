@@ -7,6 +7,12 @@ extension PlaylistWindowView {
         guard let context = NSGraphicsContext.current?.cgContext else { return }
         context.interpolationQuality = .none
         
+        if let modern = SkinManager.shared.currentSkin?.modernPlaylist {
+            modern.draw(in: context, size: bounds.size) { _ in 0.5 }
+            if modern.stretches || modern.insetTop > 0 { drawTrackList(in: scrollableRect, context: context) }
+            return
+        }
+
         let isKey = drawsActiveTitleBar
         typealias Layout = AppConstants.Playlist.Layout
         
@@ -122,87 +128,11 @@ extension PlaylistWindowView {
         let listHeight = bounds.height - topH - botH
         guard listHeight > 0 else { return }
         let listRect = NSRect(x: Layout.leftBorderWidth, y: topH, width: bounds.width - (Layout.leftBorderWidth + Layout.rightBorderWidth), height: listHeight)
-        let style = SkinManager.shared.currentSkin?.playlistStyle ?? PlaylistStyle()
-        
-        // Track list background
-        context.setFillColor(style.normalBGColor.cgColor)
-        context.fill(listRect)
-        
-        // Draw track rows (13px each)
-        let rowH = AppConstants.Playlist.trackRowHeight
-        let visibleRows = max(1, Int(listRect.height / rowH))
-        // Winamp's size is the Windows pixel height; a point smaller matches it on the Mac (10 → 9 pt)
-        let fontSize = rowH - 4
-        let font = NSFont(name: style.fontName, size: fontSize) ?? NSFont.monospacedSystemFont(ofSize: fontSize, weight: .regular)
-        
-        let paragraphStyle = NSMutableParagraphStyle()
-        paragraphStyle.lineBreakMode = .byClipping // letters are cut at the duration column, no ellipsis
-        let durationStyle = NSMutableParagraphStyle()
-        durationStyle.alignment = .right
-        
-        // Time ticks only invalidate the mini time rect in the bottom bar: skip laying out track text then
-        let rowsToDraw = dirtyRect.intersects(listRect) ? visibleRows : 0
-        // Rows that came on screen (scrolling, resizing, tracks still arriving) have their tags read first
-        let shown = [scrollOffset, visibleRows, playlist.tracks.count]
-        if rowsToDraw > 0, shown != prefetchedRows {
-            prefetchedRows = shown
-            playlist.prefetchFirst(scrollOffset..<(scrollOffset + visibleRows))
-        }
-        for i in 0..<rowsToDraw {
-            let trackIndex = scrollOffset + i
-            guard trackIndex < playlist.tracks.count else { break }
-            let track = playlist.tracks[trackIndex]
-            
-            let rowY = listRect.minY + CGFloat(i) * rowH
-            let rowRect = NSRect(x: listRect.minX, y: rowY, width: listRect.width, height: rowH)
-            
-            let isSelected = playlist.selectedIndices.contains(trackIndex)
-            let isCurrent = (playlist.currentIndex == trackIndex)
-            
-            // Draw selection background
-            if isSelected {
-                context.setFillColor(style.selectedBGColor.cgColor)
-                context.fill(rowRect)
-            }
-            
-            // Text color: selected/current = white, normal = green
-            let textColor = (isSelected || isCurrent) ? style.currentColor : style.normalColor
-            let attrs: [NSAttributedString.Key: Any] = [
-                .font: font,
-                .foregroundColor: textColor,
-                .paragraphStyle: paragraphStyle
-            ]
-            
-            // Duration on the right, measured; the title uses all the room up to it (Winamp clips the title
-            // right before the time instead of reserving a fixed 52 px column)
-            let durStr = track.formattedDuration
-            let durWidth = ceil((durStr as NSString).size(withAttributes: [.font: font]).width)
-            let durRect = NSRect(x: rowRect.maxX - 3 - durWidth, y: rowRect.minY + 1, width: durWidth + 1, height: rowH - 1)
-            let titleStr = track.formattedTitle(with: trackIndex + 1)
-            let textRect = NSRect(x: rowRect.minX + 2, y: rowRect.minY + 1,
-                                  width: max(0, durRect.minX - 6 - (rowRect.minX + 2)), height: rowH - 1)
-            (titleStr as NSString).draw(in: textRect, withAttributes: attrs)
-            
-            let durAttrs: [NSAttributedString.Key: Any] = [
-                .font: font,
-                .foregroundColor: textColor,
-                .paragraphStyle: durationStyle
-            ]
-            (durStr as NSString).draw(in: durRect, withAttributes: durAttrs)
-        }
-        
-        // 3b. Draw Drop Insertion Indicator Line for Track Reordering
-        if let dropIndex = dropInsertionIndex {
-            let relativeRow = dropIndex - scrollOffset
-            let insertY = listRect.minY + CGFloat(relativeRow) * rowH
-            if insertY >= listRect.minY && insertY <= listRect.maxY + 1 {
-                context.setFillColor(NSColor.white.cgColor)
-                context.fill(NSRect(x: listRect.minX, y: insertY - 1, width: listRect.width, height: 2))
-            }
-        }
+        drawTrackList(in: listRect, context: context)
         
         // 4. Draw Scrollbar Handle
         let trackHeight = listRect.height
+        let visibleRows = max(1, Int(listRect.height / AppConstants.Playlist.trackRowHeight))
         if trackHeight > 0 && playlist.tracks.count > visibleRows {
             let maxScroll = max(1, playlist.tracks.count - visibleRows)
             let ratio = CGFloat(scrollOffset) / CGFloat(maxScroll)
@@ -241,6 +171,57 @@ extension PlaylistWindowView {
                     y: botY + Layout.miniTimeYOffsetFromBottom
                 )
             )
+        }
+    }
+
+    func drawTrackList(in listRect: NSRect, context: CGContext) {
+        guard listRect.height > 0, listRect.width > 0 else { return }
+        let style = SkinManager.shared.currentSkin?.playlistStyle ?? PlaylistStyle()
+        context.setFillColor(style.normalBGColor.cgColor)
+        context.fill(listRect)
+        let rowH = AppConstants.Playlist.trackRowHeight
+        let visibleRows = max(1, Int(listRect.height / rowH))
+        let fontSize = rowH - 4
+        let font = NSFont(name: style.fontName, size: fontSize) ?? NSFont.monospacedSystemFont(ofSize: fontSize, weight: .regular)
+        let paragraphStyle = NSMutableParagraphStyle()
+        paragraphStyle.lineBreakMode = .byClipping
+        let durationStyle = NSMutableParagraphStyle()
+        durationStyle.alignment = .right
+        let shown = [scrollOffset, visibleRows, playlist.tracks.count]
+        if shown != prefetchedRows {
+            prefetchedRows = shown
+            playlist.prefetchFirst(scrollOffset..<(scrollOffset + visibleRows))
+        }
+        for i in 0..<visibleRows {
+            let trackIndex = scrollOffset + i
+            guard trackIndex < playlist.tracks.count else { break }
+            let track = playlist.tracks[trackIndex]
+            let rowRect = NSRect(x: listRect.minX, y: listRect.minY + CGFloat(i) * rowH, width: listRect.width, height: rowH)
+            let isSelected = playlist.selectedIndices.contains(trackIndex)
+            let isCurrent = playlist.currentIndex == trackIndex
+            if isSelected {
+                context.setFillColor(style.selectedBGColor.cgColor)
+                context.fill(rowRect)
+            }
+            let textColor = (isSelected || isCurrent) ? style.currentColor : style.normalColor
+            let attrs: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: textColor, .paragraphStyle: paragraphStyle]
+            let durStr = track.formattedDuration
+            let durWidth = ceil((durStr as NSString).size(withAttributes: [.font: font]).width)
+            let durRect = NSRect(x: rowRect.maxX - 3 - durWidth, y: rowRect.minY + 1, width: durWidth + 1, height: rowH - 1)
+            let titleStr = track.formattedTitle(with: trackIndex + 1)
+            let textRect = NSRect(x: rowRect.minX + 2, y: rowRect.minY + 1,
+                                  width: max(0, durRect.minX - 6 - (rowRect.minX + 2)), height: rowH - 1)
+            (titleStr as NSString).draw(in: textRect, withAttributes: attrs)
+            var durAttrs = attrs
+            durAttrs[.paragraphStyle] = durationStyle
+            (durStr as NSString).draw(in: durRect, withAttributes: durAttrs)
+        }
+        if let dropIndex = dropInsertionIndex {
+            let insertY = listRect.minY + CGFloat(dropIndex - scrollOffset) * rowH
+            if insertY >= listRect.minY && insertY <= listRect.maxY + 1 {
+                context.setFillColor(NSColor.white.cgColor)
+                context.fill(NSRect(x: listRect.minX, y: insertY - 1, width: listRect.width, height: 2))
+            }
         }
     }
 }

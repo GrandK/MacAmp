@@ -108,6 +108,20 @@
 		</dict>
 		<dict>
 			<key>CFBundleTypeIconFile</key>
+			<string>WinampSkin</string>
+			<key>CFBundleTypeName</key>
+			<string>Winamp Modern Skin</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>Owner</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>com.nullsoft.winamp.modernskin</string>
+			</array>
+		</dict>
+		<dict>
+			<key>CFBundleTypeIconFile</key>
 			<string>WinampAudioFile</string>
 			<key>CFBundleTypeName</key>
 			<string>Video File</string>
@@ -283,6 +297,23 @@
 				<key>public.filename-extension</key>
 				<array>
 					<string>wsz</string>
+				</array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.zip-archive</string>
+			</array>
+			<key>UTTypeDescription</key>
+			<string>Winamp Modern Skin</string>
+			<key>UTTypeIdentifier</key>
+			<string>com.nullsoft.winamp.modernskin</string>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>wal</string>
 				</array>
 			</dict>
 		</dict>

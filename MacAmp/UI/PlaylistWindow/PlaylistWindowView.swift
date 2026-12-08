@@ -98,6 +98,19 @@ public class PlaylistWindowView: WinampControlView {
     public var onPrevious: (() -> Void)?
     public var onNext: (() -> Void)?
     public var onEject: (() -> Void)?
+
+    func chromeInsets() -> (top: CGFloat, left: CGFloat, bottom: CGFloat, right: CGFloat) {
+        if let frame = SkinManager.shared.currentSkin?.modernPlaylist {
+            return (frame.insetTop, frame.insetLeft, frame.insetBottom, frame.insetRight)
+        }
+        return (AppConstants.Playlist.Layout.topBarHeight, AppConstants.Playlist.Layout.leftBorderWidth,
+                AppConstants.Playlist.Layout.bottomBarHeight, AppConstants.Playlist.Layout.rightBorderWidth)
+    }
+
+    func setModernActive(_ active: Bool) {
+        subviews.forEach { $0.isHidden = active }
+        needsDisplay = true
+    }
     
     public init(playlist: PlaylistModel) {
         self.playlist = playlist

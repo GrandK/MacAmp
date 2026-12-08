@@ -9,7 +9,7 @@ LICENSE="$WORK/GOOM-LICENSE.txt"
 ARCHIVE="$WORK/GOOM-source.zip"
 
 mkdir -p "$WORK"
-if [ "${1:-}" != --locked ]; then
+if [ "${1:-}" != --locked ] && [ -x /usr/bin/lockf ]; then
     exec /usr/bin/lockf -k "$WORK/build.lock" /bin/bash "$0" --locked
 fi
 if [ "$LIBRARY" -nt "$0" ] && [ "$LICENSE" -nt "$0" ] && [ "$ARCHIVE" -nt "$0" ] \

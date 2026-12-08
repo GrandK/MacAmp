@@ -159,10 +159,10 @@ extension PlaylistWindowView {
     }
 
     var scrollableRect: NSRect {
-        let top = AppConstants.Playlist.Layout.topBarHeight
-        let left = AppConstants.Playlist.Layout.leftBorderWidth
-        let bottom = AppConstants.Playlist.Layout.bottomBarHeight
-        return NSRect(x: left, y: top, width: max(0, bounds.width - left), height: max(0, bounds.height - top - bottom))
+        let chrome = chromeInsets()
+        return NSRect(x: chrome.left, y: chrome.top,
+                      width: max(0, bounds.width - chrome.left - chrome.right),
+                      height: max(0, bounds.height - chrome.top - chrome.bottom))
     }
     
     /// Scrolls the list so `index` is visible: centered (on launch / restore) or with minimal movement.

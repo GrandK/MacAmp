@@ -154,7 +154,65 @@ extension PlayerCoordinator {
     }
     
     // MARK: - Shade Mode Toggles
+    /// PLAY / SEEK and the other Wasabi actions a .wal button can name.
+    func performModernAction(_ action: String, fraction: Double?) {
+        switch action {
+        case "PLAY": handlePlay()
+        case "PAUSE": handlePause()
+        case "STOP": handleStop()
+        case "PREV", "PREVIOUS": playPrevious()
+        case "NEXT": playNext()
+        case "EJECT": openFileDialog()
+        case "EQ", "EQ_TOGGLE":
+            mainView.eqToggle.isOn.toggle()
+        case "PE", "PE_TOGGLE", "PLAYLIST":
+            mainView.plToggle.isOn.toggle()
+        case "SEEK":
+            if let fraction { seek(to: audioEngine.fileDuration * fraction) }
+        case "VOLUME":
+            if let fraction { setVolume(fraction) }
+        case "VOLUME_UP": setVolume(audioEngine.volume + 0.05)
+        case "VOLUME_DOWN": setVolume(audioEngine.volume - 0.05)
+        case "PAN":
+            if let fraction { setBalance(fraction * 2 - 1) }
+        case "CLOSE": mainWindow.close()
+        case "MINIMIZE": mainWindow.miniaturize(nil)
+        default:
+            break
+        }
+    }
+
+    /// A .wal replaces the fixed 275×116 main window. Classic skins put it back.
+    func applySkinWindowSize() {
+        if let modern = skinManager.currentSkin?.modern {
+            mainView.setModernActive(true)
+            windowManager.setLogicalSize(.main, NSSize(width: modern.size.width, height: modern.size.height))
+        } else {
+            mainView.setModernActive(false)
+            let height = mainView.isShadeMode ? AppConstants.Window.shadeHeight : AppConstants.Window.height
+            windowManager.setLogicalSize(.main, NSSize(width: AppConstants.Window.width, height: height))
+        }
+        if let equalizer = skinManager.currentSkin?.modernEqualizer {
+            eqView.setModernActive(true)
+            windowManager.setLogicalSize(.equalizer, NSSize(width: equalizer.size.width, height: equalizer.size.height))
+        } else {
+            eqView.setModernActive(false)
+            let height = eqView.isShadeMode ? AppConstants.Window.shadeHeight : AppConstants.Window.height
+            windowManager.setLogicalSize(.equalizer, NSSize(width: AppConstants.Window.width, height: height))
+        }
+        if let playlist = skinManager.currentSkin?.modernPlaylist {
+            plView.setModernActive(true)
+            if !playlist.stretches {
+                windowManager.setLogicalSize(.playlist, NSSize(width: playlist.size.width, height: playlist.size.height))
+            }
+        } else {
+            plView.setModernActive(false)
+        }
+        updateWindowMasks()
+    }
+
     public func toggleMainShade() {
+        if skinManager.currentSkin?.modern != nil { return }
         let newShade = !mainView.isShadeMode
         let newH: CGFloat = newShade ? AppConstants.Window.shadeHeight : AppConstants.Window.height
         windowManager.handleWindowHeightChange(id: .main, newHeightUnscaled: newH)
@@ -171,6 +229,7 @@ extension PlayerCoordinator {
     }
     
     public func toggleEqShade() {
+        if skinManager.currentSkin?.modernEqualizer != nil { return }
         let newShade = !eqView.isShadeMode
         let newH: CGFloat = newShade ? AppConstants.Window.shadeHeight : AppConstants.Window.height
         windowManager.handleWindowHeightChange(id: .equalizer, newHeightUnscaled: newH)
@@ -187,6 +246,7 @@ extension PlayerCoordinator {
     }
     
     public func togglePlShade() {
+        if skinManager.currentSkin?.modernPlaylist != nil { return }
         let newShade = !plView.isShadeMode
         let savedHeight = CGFloat(persistence.state.playlistWindowSize.last ?? 0)
         let newH = newShade ? AppConstants.Window.shadeHeight : max(AppConstants.Window.height, savedHeight)

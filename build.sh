@@ -117,7 +117,7 @@ sign_app() {
 
 build_debug() {
     log_step "Building Debug configuration"
-    xcodebuild -quiet -scheme "$SCHEME" \
+    xcodebuild -quiet -workspace MacAmp.xcodeproj/project.xcworkspace -scheme "$SCHEME" \
                -configuration Debug \
                -derivedDataPath "$DERIVED_DATA" \
                build
@@ -135,7 +135,7 @@ build_debug() {
 build_release() {
     log_step "Building Release configuration"
     # generic destination: Apple Silicon + Intel in one binary (not just this Mac's architecture)
-    xcodebuild -quiet -scheme "$SCHEME" \
+    xcodebuild -quiet -workspace MacAmp.xcodeproj/project.xcworkspace -scheme "$SCHEME" \
                -configuration Release \
                -destination "generic/platform=macOS" \
                -derivedDataPath "$DERIVED_DATA" \
@@ -253,7 +253,7 @@ run_tests() {
     log_step "Compiling & executing verification test suite"
     mkdir -p "$DERIVED_DATA/ModuleCache"
     local obj_files
-    obj_files=$(ls "$DERIVED_DATA"/Build/Intermediates.noindex/MacAmp.build/Debug/MacAmp.build/Objects-normal/arm64/*.o | grep -v 'MacAmpApp.o')
+    obj_files=$(ls "$DERIVED_DATA"/Build/Intermediates.noindex/MacAmp.build/Debug/MacAmp.build/Objects-normal/"$(uname -m)"/*.o | grep -v 'MacAmpApp.o')
     # Swift packages (AppUpdater's UpdaterCore) come as one prelinked object each
     obj_files="$obj_files $DERIVED_DATA/Build/Products/Debug/UpdaterCore.o"
     swiftc -module-cache-path "$DERIVED_DATA/ModuleCache" \

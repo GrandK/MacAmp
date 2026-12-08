@@ -74,7 +74,9 @@ public class PlayerCoordinator: NSObject, NSWindowDelegate {
         }
         
         setupWindows()
+        applySkinWindowSize()
         setupBindings()
+        connectMaki()
         restoreState()
         generalPlugins.startEnabled()
         playlist.autosaves = true
@@ -236,6 +238,11 @@ public class PlayerCoordinator: NSObject, NSWindowDelegate {
                 self.mainView.visualizer.clear()
             }
             self.updateActivityState()
+            switch status {
+            case .playing: self.skinManager.currentSkin?.maki?.broadcast("onplay")
+            case .paused: self.skinManager.currentSkin?.maki?.broadcast("onpause")
+            case .stopped: self.skinManager.currentSkin?.maki?.broadcast("onstop")
+            }
             self.mainView.needsDisplay = true
             self.plView.needsDisplay = true
             self.generalPlugins.playbackChanged()
@@ -245,7 +252,10 @@ public class PlayerCoordinator: NSObject, NSWindowDelegate {
             self?.generalPlugins.seekChanged(position)
         }
 
-        audioEngine.onVolumeUpdate = { [weak self] value in self?.generalPlugins.volumeChanged(value) }
+        audioEngine.onVolumeUpdate = { [weak self] value in
+            self?.generalPlugins.volumeChanged(value)
+            if self?.skinManager.currentSkin?.modern != nil { self?.mainView.needsDisplay = true }
+        }
         audioEngine.trackGainFor = { [weak self] in await self?.generalPlugins.prepare($0) ?? 0 }
         playlist.onTracksChanged = { [weak self] in self?.generalPlugins.playlistChanged() }
         // @Published sends before the value is stored: plug-ins read it on the next turn of the run loop
@@ -263,6 +273,7 @@ public class PlayerCoordinator: NSObject, NSWindowDelegate {
                     self.mainView.seekSlider.value = currentSec / meta.duration
                 }
             }
+            if self.skinManager.currentSkin?.modern != nil { self.mainView.needsDisplay = true }
         }
         
         mainView.seekSlider.onValueChanged = { [weak self] val in
@@ -289,6 +300,13 @@ public class PlayerCoordinator: NSObject, NSWindowDelegate {
         
         audioEngine.onVisualizerFrame = { [weak self] frame in
             guard let self else { return }
+            var spectrum: [Float] = []
+            var waveform: [Float] = []
+            if frame.read(spectrum: &spectrum, waveform: &waveform) {
+                let peak = waveform.reduce(Float(0)) { max($0, abs($1)) }
+                let level = Int(min(255, max(0, peak * 255)))
+                self.skinManager.currentSkin?.maki?.meter = (level, level)
+            }
             let (draw, frames) = self.visualizerThrottle.shouldDraw(at: CACurrentMediaTime(), fps: self.persistence.state.visualizerFPS)
             guard draw else { return }
             // Only while playing: the emptied frame sent when analysis switches off would make a paused picture fall
@@ -460,6 +478,9 @@ public class PlayerCoordinator: NSObject, NSWindowDelegate {
         plView.onPrevious = { [weak self] in self?.playPrevious() }
         plView.onNext = { [weak self] in self?.playNext() }
         plView.onEject = { [weak self] in self?.openFileDialog() }
+        mainView.onModernAction = { [weak self] action, fraction in
+            self?.performModernAction(action, fraction: fraction)
+        }
         
         // Observe playlist changes to automatically update playlist view
         playlist.objectWillChange
@@ -474,6 +495,8 @@ public class PlayerCoordinator: NSObject, NSWindowDelegate {
             .receive(on: RunLoop.main)
             .sink { [weak self] _ in
                 guard let self else { return }
+                self.applySkinWindowSize()
+                self.connectMaki()
                 self.refreshAllViews()
                 // New skin, new cursors
                 self.mainView.invalidateSkinCursorsRecursively()
@@ -578,6 +601,14 @@ public class PlayerCoordinator: NSObject, NSWindowDelegate {
     
     /// Turns per-frame work on only when someone can see it: spectrum tap (visualizer visible and on),
     /// marquee scrolling (main window visible) and the pause blink (a time display visible).
+    func connectMaki() {
+        skinManager.currentSkin?.maki?.onChanged = { [weak self] in
+            self?.mainView.needsDisplay = true
+            self?.eqView.needsDisplay = true
+            self?.plView.needsDisplay = true
+        }
+    }
+
     public func updateActivityState() {
         guard let mainView else { return }
         let mainVisible = isWindowOnScreen(mainWindow)

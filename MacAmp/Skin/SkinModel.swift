@@ -62,6 +62,12 @@ public class Skin {
     public var region: SkinRegion?
     /// Skin cursors (*.CUR), keyed by upper-case file stem: "TITLEBAR", "POSBAR", "PSIZE", ...
     public var cursors: [String: NSCursor] = [:]
+    /// Winamp 3/5 layout, when the file is a .wal. Classic sheets stay unused.
+    public var modern: ModernLayout?
+    public var modernEqualizer: ModernLayout?
+    public var modernPlaylist: ModernLayout?
+    /// MAKI scripts for a .wal skin. Nil for a classic skin.
+    public var maki: MakiRuntime?
     
     public init(name: String) {
         self.name = name

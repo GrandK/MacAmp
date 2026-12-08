@@ -109,6 +109,9 @@
 		AA8059920910B553E97B4594 /* PlayerCoordinator+Menus.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB59920910B553E97B4594C3 /* PlayerCoordinator+Menus.swift */; };
 		AA836AC777451C59AB95C33A /* StatusBarManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA4A12DEC63F8C5A2597ACE9 /* StatusBarManager.swift */; };
 		AA8BF893901A485D189E84F9 /* SkinLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA4627C7045CDF506FB23B7A /* SkinLoader.swift */; };
+		AA12C0DE12C0DE12C0DE0022 /* ModernSkin.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA12C0DE12C0DE12C0DE0021 /* ModernSkin.swift */; };
+		AA12C0DE12C0DE12C0DE0032 /* MakiMachine.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA12C0DE12C0DE12C0DE0031 /* MakiMachine.swift */; };
+		AA12C0DE12C0DE12C0DE0042 /* MakiObjects.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA12C0DE12C0DE12C0DE0041 /* MakiObjects.swift */; };
 		AA8C0C30BE8F9FA5B2072ECF /* PlaylistWindowView+Drawing.swift in Sources */ = {isa = PBXBuildFile; fileRef = AADB0253062A2F8750AB0E18 /* PlaylistWindowView+Drawing.swift */; };
 		AA8C8E891E77A251D68E6054 /* TimeDisplayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAA6E4B1CEB17358BCB77937 /* TimeDisplayView.swift */; };
 		AA8D8CCC061DB657208AD691 /* RegionParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1F33C7BFF21C5DFFA70857 /* RegionParser.swift */; };
@@ -238,6 +241,9 @@
 		AA36A1D975E52D59DCA57075 /* GlobalHotkeysController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlobalHotkeysController.swift; sourceTree = "<group>"; };
 		AA3D82961B6FAC94F43B75D1 /* FileAssociationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileAssociationManager.swift; sourceTree = "<group>"; };
 		AA4627C7045CDF506FB23B7A /* SkinLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkinLoader.swift; sourceTree = "<group>"; };
+		AA12C0DE12C0DE12C0DE0021 /* ModernSkin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModernSkin.swift; sourceTree = "<group>"; };
+		AA12C0DE12C0DE12C0DE0031 /* MakiMachine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MakiMachine.swift; sourceTree = "<group>"; };
+		AA12C0DE12C0DE12C0DE0041 /* MakiObjects.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MakiObjects.swift; sourceTree = "<group>"; };
 		AA466F9A66ACD7BC92C4FDD0 /* DocumentIconManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentIconManager.swift; sourceTree = "<group>"; };
 		AA46C7E988A7A3C77C610542 /* PlaylistWindowView+Mouse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PlaylistWindowView+Mouse.swift"; sourceTree = "<group>"; };
 		AA49AD5B4D684094A2739B49 /* PreferencesView+Library.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PreferencesView+Library.swift"; sourceTree = "<group>"; };
@@ -390,6 +396,9 @@
 				AA1F33C7BFF21C5DFFA70857 /* RegionParser.swift */,
 				AA8D2F3C4E5061728394A5B6 /* BuiltInCursors.swift */,
 				AA4627C7045CDF506FB23B7A /* SkinLoader.swift */,
+				AA12C0DE12C0DE12C0DE0021 /* ModernSkin.swift */,
+				AA12C0DE12C0DE12C0DE0031 /* MakiMachine.swift */,
+				AA12C0DE12C0DE12C0DE0041 /* MakiObjects.swift */,
 				AB7A417C551013A5FCD374A8 /* BMPDecoder.swift */,
 				AA9A6639CAE2B651F58D1EA5 /* SkinManager.swift */,
 				AA560C0BAB74DB5D70B89CE5 /* SkinModel.swift */,
@@ -927,6 +936,9 @@
 				AA8D8CCC061DB657208AD691 /* RegionParser.swift in Sources */,
 				AA7C1E2B3D4F5061728394A5 /* BuiltInCursors.swift in Sources */,
 				AA8BF893901A485D189E84F9 /* SkinLoader.swift in Sources */,
+				AA12C0DE12C0DE12C0DE0022 /* ModernSkin.swift in Sources */,
+				AA12C0DE12C0DE12C0DE0032 /* MakiMachine.swift in Sources */,
+				AA12C0DE12C0DE12C0DE0042 /* MakiObjects.swift in Sources */,
 				AA3A7A417C551013A5FCD374 /* BMPDecoder.swift in Sources */,
 				AA8E06ACA27F6157F6B02552 /* SkinManager.swift in Sources */,
 				AA06D528091F6C5F668C19FA /* SkinModel.swift in Sources */,
@@ -1236,7 +1248,7 @@
 /* Begin XCLocalSwiftPackageReference section */
 		AA0D5C1E0000000000000F04 /* XCLocalSwiftPackageReference "Packages/AppUpdater" */ = {
 			isa = XCLocalSwiftPackageReference;
-			relativePath = Packages/AppUpdater;
+			relativePath = "Packages/AppUpdater";
 		};
 /* End XCLocalSwiftPackageReference section */
 

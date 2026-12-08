@@ -5,7 +5,9 @@ import Combine
 public class SkinManager: ObservableObject {
     public static let shared = SkinManager()
     
-    @Published public private(set) var currentSkin: Skin?
+    @Published public private(set) var currentSkin: Skin? {
+        didSet { if oldValue !== currentSkin { oldValue?.maki?.stop() } }
+    }
     public private(set) var currentSkinURL: URL?
     private var baseSkin: Skin?
     

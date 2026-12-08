@@ -62,6 +62,9 @@ public class MainWindowView: WinampControlView {
     public var onTrackInfo: (() -> Void)?
     public var onToggleVisualizerMode: (() -> Void)?
     public var onEject: (() -> Void)?
+    /// A .wal control: the action name, and a 0...1 position when it is a slider.
+    public var onModernAction: ((String, Double?) -> Void)?
+    private var modernDrag: ModernItem?
     
     public init() {
         super.init(frame: NSRect(x: 0, y: 0, width: AppConstants.Window.width, height: AppConstants.Window.height))
@@ -417,9 +420,19 @@ public class MainWindowView: WinampControlView {
         if event.trackingArea === clutterbarArea { isOverClutterbar = false } else { super.mouseExited(with: event) }
     }
 
+    /// Classic controls sit on top of the window. A modern skin draws its own and must receive the clicks.
+    func setModernActive(_ active: Bool) {
+        subviews.forEach { $0.isHidden = active }
+        needsDisplay = true
+    }
+
     public override func draw(_ dirtyRect: NSRect) {
         guard let context = NSGraphicsContext.current?.cgContext else { return }
         context.interpolationQuality = .none
+        if let modern = SkinManager.shared.currentSkin?.modern {
+            modern.draw(in: context, size: bounds.size) { self.modernFraction($0) }
+            return
+        }
         
         let isKey = drawsActiveTitleBar
         
@@ -533,7 +546,45 @@ public class MainWindowView: WinampControlView {
     static let volumePerNotch = 2 * AppConstants.Audio.volumeStep
     private static let middleButton = 1 << 2
 
+    /// The main view is flipped, so this is already the skin's top-left point.
+    private func skinPoint(_ event: NSEvent) -> CGPoint {
+        convert(event.locationInWindow, from: nil)
+    }
+
+    private func modernItem(at point: CGPoint) -> ModernItem? {
+        SkinManager.shared.currentSkin?.modern?.items.last {
+            $0.action != nil && $0.frame.contains(point)
+        }
+    }
+
+    private func modernFraction(_ item: ModernItem) -> Double {
+        switch item.action {
+        case "VOLUME": return AudioEngine.shared.volume
+        case "SEEK":
+            let duration = AudioEngine.shared.fileDuration
+            return duration > 0 ? AudioEngine.shared.currentTime / duration : 0
+        default: return 0
+        }
+    }
+
     public override func mouseDown(with event: NSEvent) {
+        if SkinManager.shared.currentSkin?.modern != nil {
+            let point = skinPoint(event)
+            if let item = modernItem(at: point) {
+                if item.slider {
+                    modernDrag = item
+                    item.maki?.mouse(true)
+                    sendModern(item, at: point)
+                } else {
+                    item.maki?.clicked()
+                    onModernAction?(item.action ?? "", nil)
+                }
+            } else if let win = window as? WinampWindow {
+                win.startWindowDrag(with: event)
+                trackWindowDrag(with: event, in: win)
+            }
+            return
+        }
         if !isShadeMode, MainWindowView.lightningBolt.contains(convert(event.locationInWindow, from: nil)) {
             PlayerCoordinator.shared.handleLightningBolt()
             return
@@ -552,6 +603,33 @@ public class MainWindowView: WinampControlView {
         if !PersistenceManager.shared.state.easyMove && convert(event.locationInWindow, from: nil).y > AppConstants.Window.shadeHeight { return }
         win.startWindowDrag(with: event)
         trackWindowDrag(with: event, in: win)
+    }
+
+    public override func mouseDragged(with event: NSEvent) {
+        guard let item = modernDrag else { return super.mouseDragged(with: event) }
+        sendModern(item, at: skinPoint(event))
+    }
+
+    public override func mouseUp(with event: NSEvent) {
+        if let item = modernDrag {
+            sendModern(item, at: skinPoint(event), finished: true)
+            item.maki?.mouse(false)
+        }
+        modernDrag = nil
+        super.mouseUp(with: event)
+    }
+
+    private func sendModern(_ item: ModernItem, at point: CGPoint, finished: Bool = false) {
+        let fraction: Double
+        if item.vertical {
+            fraction = Double((item.frame.maxY - point.y) / item.frame.height)
+        } else {
+            fraction = Double((point.x - item.frame.minX) / item.frame.width)
+        }
+        let clamped = min(1, max(0, fraction))
+        item.maki?.slider(clamped, finished: finished)
+        onModernAction?(item.action ?? "", clamped)
+        needsDisplay = true
     }
     
     // MARK: - Context Menu

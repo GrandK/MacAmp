@@ -25,6 +25,7 @@ extension PlayerCoordinator {
             persistence.scheduleSave()
             generalPlugins.balanceChanged()
         }
+        if skinManager.currentSkin?.modernEqualizer != nil { eqView.needsDisplay = true }
         if showFeedback {
             let percent = Int((abs(value) * 100).rounded())
             let position = percent == 0 ? "Center" : "\(percent)% \(value < 0 ? "left" : "right")"

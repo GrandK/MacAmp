@@ -163,6 +163,8 @@ public enum AppConstants {
         public static let baseHDTitle = "<Base Skin HD>"
         /// MacAmp's own HD skin: a classic skin's sheets drawn at `hdScale` times the pixels, in a zip named .msz
         public static let hdExtension = "msz"
+        /// Winamp 3/5 modern skin: a zip of XML and images
+        public static let modernExtension = "wal"
         /// HD means this density only (decided 2026-11-19: no 2× / 3× HD skins)
         public static let hdScale = 4
     }
@@ -408,7 +410,7 @@ public enum AppConstants {
             "mid", "midi", "rmi", "kar",        // in_midi: rendered with the system General MIDI synth
             "mp4", "m4v", "mov"                 // video: sound through the engine, picture in the Video window
         ]
-        public static let skinExtensions: Set<String> = ["wsz", Skins.hdExtension, "zip"]
+        public static let skinExtensions: Set<String> = ["wsz", Skins.hdExtension, Skins.modernExtension, "zip"]
         public static let playlistExtensions: Set<String> = ["m3u", "m3u8", "pls", "xspf", "cue"] // xspf: VLC's own format
     }
     
