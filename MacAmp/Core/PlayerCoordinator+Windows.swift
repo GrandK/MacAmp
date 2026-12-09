@@ -9,7 +9,7 @@ extension PlayerCoordinator {
         mainWindow?.level = level
         eqWindow?.level = level
         plWindow?.level = persistence.state.playlistAlwaysOnTop ? .floating : .normal
-        for window in [libraryWindow, albumArtWindow, video?.window, browser?.window] + pluginWindows.allWindows { window?.level = level }
+        for window in [libraryWindow, albumArtWindow, analyzerWindow, video?.window, browser?.window] + pluginWindows.allWindows { window?.level = level }
         bringAllWindowsToFront()
         mainView?.alwaysOnTopButton?.isSelected = enabled
     }
@@ -77,7 +77,7 @@ extension PlayerCoordinator {
         let keyWin = NSApp.keyWindow
         
         // Library, Video, Minibrowser, plug-in windows and the Studio come up too, under the player, or they stay behind other apps
-        for aux in [libraryWindow, albumArtWindow, video?.window, browser?.window, visualizerStudioWindow] + pluginWindows.allWindows {
+        for aux in [libraryWindow, albumArtWindow, analyzerWindow, video?.window, browser?.window, visualizerStudioWindow] + pluginWindows.allWindows {
             if let aux, aux.isVisible, !aux.isMiniaturized { aux.orderFront(nil) }
         }
         if persistence.state.isPlaylistVisible, let pl = plWindow, !pl.isMiniaturized {
@@ -111,7 +111,7 @@ extension PlayerCoordinator {
 
     /// In Winamp the other windows belong to the main one: they go into the Dock with the player and come back with it
     func hideAuxWindowsForMinimize() {
-        let open = ([libraryWindow, albumArtWindow, video?.window, browser?.window, visualizerStudioWindow] + pluginWindows.allWindows).compactMap { $0 }
+        let open = ([libraryWindow, albumArtWindow, analyzerWindow, video?.window, browser?.window, visualizerStudioWindow] + pluginWindows.allWindows).compactMap { $0 }
             .filter { $0.isVisible && !$0.isMiniaturized && !$0.styleMask.contains(.fullScreen) }
         hiddenByMinimize += open
         open.forEach { $0.orderOut(nil) }
@@ -208,7 +208,52 @@ extension PlayerCoordinator {
         } else {
             plView.setModernActive(false)
         }
+        syncAnalyzerWindow()
         updateWindowMasks()
+    }
+
+    /// Shows the skin's analyzer under the player. Closing it keeps it closed until the skin changes.
+    func syncAnalyzerWindow() {
+        guard let layout = skinManager.currentSkin?.modernAnalyzer else {
+            analyzerWindow?.orderOut(nil)
+            updateActivityState()
+            return
+        }
+        let size = NSSize(width: layout.size.width, height: layout.size.height)
+        if analyzerWindow == nil {
+            let window = WinampWindow(windowID: .analyzer, contentRect: analyzerRect(size))
+            let view = AnalyzerWindowView()
+            view.onClose = { [weak self] in self?.hideAnalyzerWindow() }
+            window.contentView = view
+            window.updateContentScale(windowManager.scale(for: .analyzer), logicalSize: size)
+            analyzerWindow = window
+            analyzerView = view
+        }
+        windowManager.setLogicalSize(.analyzer, size)
+        analyzerWindow?.level = persistence.state.isAlwaysOnTop ? .floating : .normal
+        if analyzerClosed {
+            analyzerWindow?.orderOut(nil)
+        } else {
+            analyzerWindow?.orderFront(nil)
+        }
+        updateActivityState()
+    }
+
+    func hideAnalyzerWindow() {
+        analyzerClosed = true
+        saveAuxFrame(analyzerWindow, WindowID.analyzer.rawValue)
+        analyzerWindow?.orderOut(nil)
+        updateActivityState()
+    }
+
+    /// Saved position, else directly under the main window so it docks with the player.
+    private func analyzerRect(_ size: NSSize) -> NSRect {
+        if persistence.state.windowPositions[WindowID.analyzer.rawValue] != nil {
+            return auxWindowRect(WindowID.analyzer.rawValue, size: size)
+        }
+        let scaled = WindowLayoutManager.scaled(size)
+        let main = mainWindow?.frame ?? NSRect(x: 100, y: 400, width: 275, height: 116)
+        return NSRect(x: main.minX, y: main.minY - scaled.height, width: scaled.width, height: scaled.height)
     }
 
     public func toggleMainShade() {

@@ -36,6 +36,8 @@ public class SkinLoader {
                 skin.modern = windows.player
                 skin.modernEqualizer = windows.equalizer
                 skin.modernPlaylist = windows.playlist
+                skin.modernComponent = windows.component
+                skin.modernAnalyzer = windows.analyzer
                 skin.maki = windows.maki
                 if let color = windows.textColor { skin.playlistStyle.normalColor = color }
                 if let color = windows.currentColor { skin.playlistStyle.currentColor = color }

@@ -125,6 +125,7 @@
 		AAA142DA03338E56678187BE /* base-2.91.wsz in Resources */ = {isa = PBXBuildFile; fileRef = AAD8DBF0CFBC66555CB1BA72 /* base-2.91.wsz */; };
 		AAA142DA03338E56678187C0 /* demo.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = AAD8DBF0CFBC66555CB1BA74 /* demo.mp3 */; };
 		AAA349D14C28E55D8EB21E35 /* VisualizerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA72A18D3956BE55E2989872 /* VisualizerView.swift */; };
+		AA12C0DE0000000000000051 /* AnalyzerWindowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA12C0DE0000000000000061 /* AnalyzerWindowView.swift */; };
 		AAA64332F30EF80B3B09B7BB /* Bookmarks.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB4332F30EF80B3B09B7BB09 /* Bookmarks.swift */; };
 		AAAA95776730F60F65B4C873 /* AudioEngine+Visualizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA8B5E78CF277801E816F50D /* AudioEngine+Visualizer.swift */; };
 		AAAB29CB4A91107237FE9042 /* Win32Tabs.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA51220E1D0CD7D266DE21C8 /* Win32Tabs.swift */; };
@@ -271,6 +272,7 @@
 		AA6F767C53DC44A8F4F93E11 /* MacAmpNetwork.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacAmpNetwork.swift; sourceTree = "<group>"; };
 		AA6FB8FD23BED1A356515BDC /* GeneralPlugins+Process.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GeneralPlugins+Process.swift"; sourceTree = "<group>"; };
 		AA72A18D3956BE55E2989872 /* VisualizerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisualizerView.swift; sourceTree = "<group>"; };
+		AA12C0DE0000000000000061 /* AnalyzerWindowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalyzerWindowView.swift; sourceTree = "<group>"; };
 		AA77248ED3C6F45BCAA3EF2D /* CubicSpline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CubicSpline.swift; sourceTree = "<group>"; };
 		AA7724DF12051809CF150D4D /* DocumentIconChoices */ = {isa = PBXFileReference; lastKnownFileType = folder; name = DocumentIconChoices; path = Resources/DocumentIcons/Choices; sourceTree = "<group>"; };
 		AA7BF67E37896AD7D2AA9A5A /* AudioEngine+DSP.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AudioEngine+DSP.swift"; sourceTree = "<group>"; };
@@ -428,6 +430,7 @@
 				AA0F3341BC91CC5389B38D7A /* SkinSlider.swift */,
 				AAA6E4B1CEB17358BCB77937 /* TimeDisplayView.swift */,
 				AA72A18D3956BE55E2989872 /* VisualizerView.swift */,
+				AA12C0DE0000000000000061 /* AnalyzerWindowView.swift */,
 				AAE8CD2D07C26A518F905312 /* Win32Theme.swift */,
 				AAA6B540ED59888531424241 /* Win32Dialog.swift */,
 				AA879D07D7783CF1E7866F4F /* Win32Buttons.swift */,
@@ -926,6 +929,7 @@
 				AAB9424AAEB5E85C369960F9 /* SkinSlider.swift in Sources */,
 				AA8C8E891E77A251D68E6054 /* TimeDisplayView.swift in Sources */,
 				AAA349D14C28E55D8EB21E35 /* VisualizerView.swift in Sources */,
+				AA12C0DE0000000000000051 /* AnalyzerWindowView.swift in Sources */,
 				AA6FC9EB08EC7C5422A04C6E /* Win32Theme.swift in Sources */,
 				AAAB8044910B03563C8DB34F /* AboutView.swift in Sources */,
 				AA074CD353BCCE5A2DAD2E55 /* AboutWindow.swift in Sources */,

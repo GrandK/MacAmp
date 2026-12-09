@@ -552,9 +552,8 @@ public class MainWindowView: WinampControlView {
     }
 
     private func modernItem(at point: CGPoint) -> ModernItem? {
-        SkinManager.shared.currentSkin?.modern?.items.last {
-            $0.action != nil && $0.frame.contains(point)
-        }
+        guard let modern = SkinManager.shared.currentSkin?.modern else { return nil }
+        return modern.item(at: point, in: bounds.size)
     }
 
     private func modernFraction(_ item: ModernItem) -> Double {

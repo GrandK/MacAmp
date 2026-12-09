@@ -23,7 +23,12 @@ public class GenWindowFrameView: WinampControlView {
     }
     var closePressed = false
     /// Frame thickness of this kind of window (VIDEO.BMP / MB.BMP have a taller bottom bar)
-    public var frameInsets: NSEdgeInsets { GenWindowFrameView.insets }
+    public var frameInsets: NSEdgeInsets {
+        guard let frame = modernComponentFrame() else { return GenWindowFrameView.insets }
+        return NSEdgeInsets(top: frame.insetTop, left: frame.insetLeft, bottom: frame.insetBottom, right: frame.insetRight)
+    }
+
+    func modernComponentFrame() -> ModernLayout? { SkinManager.shared.currentSkin?.modernComponent }
 
     public init(title: String, content: NSView) {
         self.title = title
@@ -67,8 +72,18 @@ public class GenWindowFrameView: WinampControlView {
     var closeRect: NSRect { NSRect(x: bounds.width - 11, y: 3, width: 9, height: 9) }
     var resizeGripRect: NSRect { NSRect(x: bounds.width - 20, y: bounds.height - 20, width: 20, height: 20) }
 
+    func drawModernFrame(_ modern: ModernLayout) {
+        guard let ctx = NSGraphicsContext.current?.cgContext else { return }
+        ctx.interpolationQuality = .none
+        modern.draw(in: ctx, size: bounds.size) { _ in 0.5 }
+    }
+
     public override func draw(_ dirtyRect: NSRect) {
         guard !isFrameHidden, let ctx = NSGraphicsContext.current?.cgContext else { return }
+        if let modern = modernComponentFrame() {
+            drawModernFrame(modern)
+            return
+        }
         ctx.interpolationQuality = .none
         let w = bounds.width, h = bounds.height
         let active = drawsActiveTitleBar
@@ -184,6 +199,9 @@ public class GenWindowFrameView: WinampControlView {
 
     public override func skinCursorZones() -> [(rect: NSRect, name: String)] {
         guard !isFrameHidden else { return [] }
+        if let modern = modernComponentFrame() {
+            return [(NSRect(x: 0, y: 0, width: bounds.width, height: modern.insetTop), "TITLEBAR"), (resizeGripRect, "PSIZE")]
+        }
         // The close button last: it lies inside the title bar and showed the title's move cursor
         return [(NSRect(x: 0, y: 0, width: bounds.width, height: 20), "TITLEBAR"), (resizeGripRect, "PSIZE"), (closeRect, "CLOSE")]
     }
@@ -191,6 +209,17 @@ public class GenWindowFrameView: WinampControlView {
     public override func mouseDown(with event: NSEvent) {
         let point = convert(event.locationInWindow, from: nil)
         guard !isFrameHidden, let win = window else { return }
+        if let modern = modernComponentFrame() {
+            if resizeGripRect.contains(point) {
+                trackResize(from: event, in: win)
+            } else if let item = modern.item(at: point, in: bounds.size) {
+                performModern(item)
+            } else if point.y <= modern.insetTop, let dockable = win as? WinampWindow {
+                dockable.startWindowDrag(with: event)
+                trackWindowDrag(with: event, in: dockable)
+            }
+            return
+        }
         if closeRect.insetBy(dx: -2, dy: -2).contains(point) {
             trackCloseButton(in: win)
         } else if resizeGripRect.contains(point) {
@@ -202,6 +231,21 @@ public class GenWindowFrameView: WinampControlView {
             } else {
                 win.performDrag(with: event)
             }
+        }
+    }
+
+    private func performModern(_ item: ModernItem) {
+        item.maki?.clicked()
+        let player = PlayerCoordinator.shared
+        switch item.action {
+        case "CLOSE": onClose?()
+        case "PLAY": player.handlePlay()
+        case "PAUSE": player.handlePause()
+        case "STOP": player.handleStop()
+        case "PREV", "PREVIOUS": player.playPrevious()
+        case "NEXT": player.playNext()
+        case "EJECT": player.openFileDialog()
+        default: break
         }
     }
 
