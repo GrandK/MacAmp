@@ -66,6 +66,10 @@ public class Skin {
     public var modern: ModernLayout?
     public var modernEqualizer: ModernLayout?
     public var modernPlaylist: ModernLayout?
+    /// The skin's shared window frame, for the library, video and minibrowser.
+    public var modernComponent: ModernLayout?
+    /// The skin's analyzer window, when the .wal has an analyzer container.
+    public var modernAnalyzer: ModernLayout?
     /// MAKI scripts for a .wal skin. Nil for a classic skin.
     public var maki: MakiRuntime?
     

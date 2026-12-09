@@ -335,6 +335,14 @@ func skinTests() {
               <status id="reels" x="0" y="0" w="4" h="4" stopBitmap="play"/>
             </layout>
           </container>
+          <groupdef id="wasabi.frame.layout">
+            <layer id="edge" x="0" y="0" w="10" h="4" image="play"/>
+          </groupdef>
+          <container id="analyzer" default_visible="1">
+            <layout id="analyzer.normal" background="bg">
+              <vis id="vis" x="1" y="1" w="8" h="6" colorband1="255,0,0" colorbandpeak="0,0,255"/>
+            </layout>
+          </container>
           <container id="EQ" default_visible="1">
             <layout id="eq.normal" background="bg">
               <slider action="EQ_BAND" param="1" x="1" y="1" w="2" h="8" thumb="play"/>
@@ -361,5 +369,9 @@ func skinTests() {
         let reels = loaded?.modern?.items.last { $0.isStatus }
         assertTrue(reels?.shownImage(for: .stopped) != nil, "A stopped status shows its stop picture")
         assertTrue(reels?.shownImage(for: .playing) == nil, "A status with no play picture hides while playing")
+        assertTrue(loaded?.modernComponent?.stretches == true, "Library, video and the minibrowser share the component frame")
+        let vis = loaded?.modernAnalyzer?.items.last { $0.spectrum }
+        assertEqual(vis?.frame, CGRect(x: 1, y: 1, width: 8, height: 6) as CGRect?, "The analyzer keeps the skin's spectrum rectangle")
+        assertEqual(vis?.bandColors.count, 1, "The analyzer keeps the skin's band color")
     }
 }

@@ -28,6 +28,10 @@ public struct ModernItem {
     public var isStatus = false
     public var playImage: CGImage?
     public var pauseImage: CGImage?
+    /// A `<vis>` rectangle. Bars use the skin's colorband colors, bottom to top.
+    public var spectrum = false
+    public var bandColors: [NSColor] = []
+    public var peakColor: NSColor?
 
     /// The bitmap to paint. A status with no play picture hides while a track is playing, so the animation under it shows.
     public func shownImage(for playback: PlayerStatus) -> CGImage? {
@@ -57,6 +61,10 @@ public struct ModernWindows {
     public var player: ModernLayout
     public var equalizer: ModernLayout?
     public var playlist: ModernLayout?
+    /// The shared component frame (library, video, minibrowser). The playlist uses it when the skin has no playlist of its own.
+    public var component: ModernLayout?
+    /// The analyzer container, when the skin has one.
+    public var analyzer: ModernLayout?
     public var textColor: NSColor?
     public var currentColor: NSColor?
     public var listBackground: NSColor?
@@ -74,6 +82,8 @@ public struct ModernLayout {
     public var insetLeft: CGFloat = 0
     public var insetBottom: CGFloat = 0
     public var insetRight: CGFloat = 0
+
+    public var hasSpectrum: Bool { items.contains { $0.spectrum } }
 
     /// Nil when the folder has no usable modern layout.
     static func load(directory: URL) -> ModernWindows? {
@@ -98,12 +108,16 @@ public struct ModernLayout {
         let equalizer = tree.layout(containers: ["eq", "equalizer"], fallback: false).flatMap {
             makeLayout($0, bitmaps: bitmaps, collapse: true)
         }
+        let component = tree.standardFrame(bitmaps: bitmaps)
         let playlist = tree.layout(containers: ["pl", "pledit", "playlist", "pe"], fallback: false).flatMap {
             makeLayout($0, bitmaps: bitmaps, collapse: true)
-        } ?? tree.standardFrame(bitmaps: bitmaps)
+        } ?? component
+        let analyzer = tree.layout(containers: ["analyzer"], fallback: false).flatMap {
+            makeLayout($0, bitmaps: bitmaps, collapse: false)
+        }
         let colors = tree.colors()
         runtime.start()
-        return ModernWindows(player: player, equalizer: equalizer, playlist: playlist,
+        return ModernWindows(player: player, equalizer: equalizer, playlist: playlist, component: component, analyzer: analyzer,
                              textColor: colors["pledit.text"],
                              currentColor: colors["pledit.text.current"],
                              listBackground: colors["pledit.dir.workingbg"] ?? colors["studio.textbar.background"],
@@ -128,6 +142,10 @@ public struct ModernLayout {
             if item.maki?.hidden == true { continue }
             let image = item.shownImage(for: AudioEngine.shared.status)
             let text = item.maki?.shownText() ?? ""
+            if item.spectrum {
+                let box = item.rect(in: size)
+                if box.width >= 1, box.height >= 1 { drawSpectrum(item, in: box, context: context) }
+            }
             if image == nil && text.isEmpty { continue }
             let box = item.rect(in: size)
             guard box.width >= 1, box.height >= 1 else { continue }
@@ -457,7 +475,7 @@ private final class WalDocument: NSObject, XMLParserDelegate {
             children.forEach { $0.place(at: here, bitmaps: bitmaps, into: &items) }
         case "container", "winampabstractionlayer", "wasabixml", "skininfo", "include":
             children.forEach { $0.place(at: origin, bitmaps: bitmaps, into: &items) }
-        case "layer", "button", "togglebutton", "slider", "status", "animatedlayer", "text":
+        case "layer", "button", "togglebutton", "slider", "status", "animatedlayer", "text", "vis":
             let imageId = (attrs["image"] ?? attrs["thumb"] ?? attrs["downimage"] ?? attrs["stopbitmap"])?.lowercased()
             // component.region.* is the window's click shape, painted on top of the frame in the XML but not on screen.
             if name == "layer", imageId?.contains("component.region") == true { return }
@@ -497,6 +515,11 @@ private final class WalDocument: NSObject, XMLParserDelegate {
                 if let id = attrs["playbitmap"]?.lowercased() { item.playImage = bitmaps[id] }
                 if let id = attrs["pausebitmap"]?.lowercased() { item.pauseImage = bitmaps[id] }
             }
+            if name == "vis" {
+                item.spectrum = true
+                item.bandColors = (1...16).compactMap { Self.rgb(attrs["colorband\($0)"]) }
+                item.peakColor = Self.rgb(attrs["colorbandpeak"])
+            }
             if stretches {
                 item.pinRight = pinRight
                 item.pinBottom = pinBottom
@@ -512,6 +535,13 @@ private final class WalDocument: NSObject, XMLParserDelegate {
         default:
             children.forEach { $0.place(at: here, bitmaps: bitmaps, into: &items) }
         }
+    }
+
+    private static func rgb(_ text: String?) -> NSColor? {
+        guard let text else { return nil }
+        let parts = text.split(separator: ",").compactMap { Int($0.trimmingCharacters(in: .whitespaces)) }
+        guard parts.count == 3 else { return nil }
+        return NSColor(srgbRed: CGFloat(parts[0]) / 255, green: CGFloat(parts[1]) / 255, blue: CGFloat(parts[2]) / 255, alpha: 1)
     }
 
     private static func image(at url: URL) -> CGImage? {

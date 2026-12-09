@@ -19,7 +19,12 @@ public final class MediaWindowFrameView: GenWindowFrameView {
 
     public required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
-    public override var frameInsets: NSEdgeInsets { NSEdgeInsets(top: 20, left: 11, bottom: 38, right: 8) }
+    public override var frameInsets: NSEdgeInsets {
+        if let frame = modernComponentFrame() {
+            return NSEdgeInsets(top: frame.insetTop, left: frame.insetLeft, bottom: frame.insetBottom, right: frame.insetRight)
+        }
+        return NSEdgeInsets(top: 20, left: 11, bottom: 38, right: 8)
+    }
 
     private func sprite(_ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ h: CGFloat) -> CGImage? {
         SkinManager.shared.image(for: SpriteSlice(sheet, sheet, x, y, w, h))
@@ -41,6 +46,10 @@ public final class MediaWindowFrameView: GenWindowFrameView {
     func buttonRect(_ index: Int) -> NSRect { NSRect(x: 9 + CGFloat(index) * 15, y: bounds.height - 29, width: 15, height: 18) }
 
     public override func draw(_ dirtyRect: NSRect) {
+        if !isFrameHidden, let modern = modernComponentFrame() {
+            drawModernFrame(modern)
+            return
+        }
         guard let ctx = NSGraphicsContext.current?.cgContext else { return }
         ctx.interpolationQuality = .none
         let w = bounds.width, h = bounds.height
@@ -79,6 +88,10 @@ public final class MediaWindowFrameView: GenWindowFrameView {
     }
 
     public override func mouseDown(with event: NSEvent) {
+        if modernComponentFrame() != nil {
+            super.mouseDown(with: event)
+            return
+        }
         let point = convert(event.locationInWindow, from: nil)
         guard let index = (0..<5).first(where: { buttonRect($0).contains(point) }), let win = window else {
             super.mouseDown(with: event)
