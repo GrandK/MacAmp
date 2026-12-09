@@ -614,7 +614,8 @@ public class PlayerCoordinator: NSObject, NSWindowDelegate {
         let mainVisible = isWindowOnScreen(mainWindow)
         let studioVisible = isWindowOnScreen(visualizerStudioWindow)
         visualizerStudioWindow?.studioView.setActivity(visible: studioVisible, playing: audioEngine.status == .playing)
-        audioEngine.isAnalysisEnabled = (mainVisible && mainView.visualizer.mode != .off) || studioVisible
+        let skinMeters = mainVisible && audioEngine.status == .playing && skinManager.currentSkin?.maki != nil
+        audioEngine.isAnalysisEnabled = (mainVisible && mainView.visualizer.mode != .off) || studioVisible || skinMeters
         mainView.marquee.isScrollingActive = mainVisible
         updateBlinkState(for: audioEngine.status)
         pluginWindows.syncVisibility()

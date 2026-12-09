@@ -24,6 +24,21 @@ public struct ModernItem {
     public var rawH: CGFloat = 0
     /// The script object for this piece, when the skin is a .wal.
     public var maki: MakiObject? = nil
+    /// A `<status>` swaps stop / play / pause pictures. No picture for the current state means the piece hides.
+    public var isStatus = false
+    public var playImage: CGImage?
+    public var pauseImage: CGImage?
+
+    /// The bitmap to paint. A status with no play picture hides while a track is playing, so the animation under it shows.
+    public func shownImage(for playback: PlayerStatus) -> CGImage? {
+        let painted = maki?.picture ?? image
+        guard isStatus else { return painted }
+        switch playback {
+        case .playing: return playImage
+        case .paused: return pauseImage ?? painted
+        case .stopped: return painted
+        }
+    }
 
     public func rect(in size: CGSize) -> CGRect {
         guard pinRight || pinBottom || growWidth || growHeight else { return frame }
@@ -111,7 +126,7 @@ public struct ModernLayout {
     public func draw(in context: CGContext, size: CGSize, fraction: (ModernItem) -> Double) {
         for item in items {
             if item.maki?.hidden == true { continue }
-            let image = item.maki?.picture ?? item.image
+            let image = item.shownImage(for: AudioEngine.shared.status)
             let text = item.maki?.shownText() ?? ""
             if image == nil && text.isEmpty { continue }
             let box = item.rect(in: size)
@@ -477,6 +492,11 @@ private final class WalDocument: NSObject, XMLParserDelegate {
             else { action = raw }
             let vertical = attrs["orientation"] == "vertical" || (attrs["orientation"] != "horizontal" && height > width)
             var item = ModernItem(frame: frame, image: image, action: action, slider: name == "slider", vertical: vertical, param: param.isEmpty ? nil : param, maki: maki)
+            if name == "status" {
+                item.isStatus = true
+                if let id = attrs["playbitmap"]?.lowercased() { item.playImage = bitmaps[id] }
+                if let id = attrs["pausebitmap"]?.lowercased() { item.pauseImage = bitmaps[id] }
+            }
             if stretches {
                 item.pinRight = pinRight
                 item.pinBottom = pinBottom

@@ -332,6 +332,7 @@ func skinTests() {
               <button id="Play" x="4" y="6" image="play" action="PLAY"/>
               <button id="Next" x="4" y="6" image="play" action="NEXT"/>
               <button id="Stop" x="4" y="6" image="play" action="STOP"/>
+              <status id="reels" x="0" y="0" w="4" h="4" stopBitmap="play"/>
             </layout>
           </container>
           <container id="EQ" default_visible="1">
@@ -357,5 +358,8 @@ func skinTests() {
         let band = loaded?.modernEqualizer?.items.last { $0.param == "1" }
         assertEqual(band?.action, "EQ_BAND" as String?, "The equalizer window keeps its band slider")
         assertTrue(MakiRuntime.selfCheck(), "A MAKI script can add two numbers")
+        let reels = loaded?.modern?.items.last { $0.isStatus }
+        assertTrue(reels?.shownImage(for: .stopped) != nil, "A stopped status shows its stop picture")
+        assertTrue(reels?.shownImage(for: .playing) == nil, "A status with no play picture hides while playing")
     }
 }
