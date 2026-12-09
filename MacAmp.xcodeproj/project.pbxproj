@@ -110,6 +110,7 @@
 		AA836AC777451C59AB95C33A /* StatusBarManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA4A12DEC63F8C5A2597ACE9 /* StatusBarManager.swift */; };
 		AA8BF893901A485D189E84F9 /* SkinLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA4627C7045CDF506FB23B7A /* SkinLoader.swift */; };
 		AA12C0DE12C0DE12C0DE0022 /* ModernSkin.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA12C0DE12C0DE12C0DE0021 /* ModernSkin.swift */; };
+		AA12C0DE0000000000000052 /* WalDocument.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA12C0DE0000000000000062 /* WalDocument.swift */; };
 		AA12C0DE12C0DE12C0DE0032 /* MakiMachine.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA12C0DE12C0DE12C0DE0031 /* MakiMachine.swift */; };
 		AA12C0DE12C0DE12C0DE0042 /* MakiObjects.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA12C0DE12C0DE12C0DE0041 /* MakiObjects.swift */; };
 		AA8C0C30BE8F9FA5B2072ECF /* PlaylistWindowView+Drawing.swift in Sources */ = {isa = PBXBuildFile; fileRef = AADB0253062A2F8750AB0E18 /* PlaylistWindowView+Drawing.swift */; };
@@ -243,6 +244,7 @@
 		AA3D82961B6FAC94F43B75D1 /* FileAssociationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileAssociationManager.swift; sourceTree = "<group>"; };
 		AA4627C7045CDF506FB23B7A /* SkinLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkinLoader.swift; sourceTree = "<group>"; };
 		AA12C0DE12C0DE12C0DE0021 /* ModernSkin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModernSkin.swift; sourceTree = "<group>"; };
+		AA12C0DE0000000000000062 /* WalDocument.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalDocument.swift; sourceTree = "<group>"; };
 		AA12C0DE12C0DE12C0DE0031 /* MakiMachine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MakiMachine.swift; sourceTree = "<group>"; };
 		AA12C0DE12C0DE12C0DE0041 /* MakiObjects.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MakiObjects.swift; sourceTree = "<group>"; };
 		AA466F9A66ACD7BC92C4FDD0 /* DocumentIconManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentIconManager.swift; sourceTree = "<group>"; };
@@ -399,6 +401,7 @@
 				AA8D2F3C4E5061728394A5B6 /* BuiltInCursors.swift */,
 				AA4627C7045CDF506FB23B7A /* SkinLoader.swift */,
 				AA12C0DE12C0DE12C0DE0021 /* ModernSkin.swift */,
+				AA12C0DE0000000000000062 /* WalDocument.swift */,
 				AA12C0DE12C0DE12C0DE0031 /* MakiMachine.swift */,
 				AA12C0DE12C0DE12C0DE0041 /* MakiObjects.swift */,
 				AB7A417C551013A5FCD374A8 /* BMPDecoder.swift */,
@@ -941,6 +944,7 @@
 				AA7C1E2B3D4F5061728394A5 /* BuiltInCursors.swift in Sources */,
 				AA8BF893901A485D189E84F9 /* SkinLoader.swift in Sources */,
 				AA12C0DE12C0DE12C0DE0022 /* ModernSkin.swift in Sources */,
+				AA12C0DE0000000000000052 /* WalDocument.swift in Sources */,
 				AA12C0DE12C0DE12C0DE0032 /* MakiMachine.swift in Sources */,
 				AA12C0DE12C0DE12C0DE0042 /* MakiObjects.swift in Sources */,
 				AA3A7A417C551013A5FCD374 /* BMPDecoder.swift in Sources */,
