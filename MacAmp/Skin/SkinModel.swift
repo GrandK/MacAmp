@@ -70,6 +70,43 @@ public class Skin {
     public var modernComponent: ModernLayout?
     /// The skin's analyzer window, when the .wal has an analyzer container.
     public var modernAnalyzer: ModernLayout?
+    /// Analyzer layouts by id (`analyzer.mini`, `analyzer.normal.blue`, …).
+    public var analyzerLayouts: [String: ModernLayout] = [:]
+    public var playerLayouts: [String: ModernLayout] = [:]
+    public var equalizerLayouts: [String: ModernLayout] = [:]
+    /// Receiver-amp (thinger) window.
+    public var modernThinger: ModernLayout?
+    public var thingerLayouts: [String: ModernLayout] = [:]
+    /// Which button of a stacked slot is showing.
+    public var alternateButton = 0
+
+    /// The analyzer window shows this layout. False when the skin has no such id.
+    @discardableResult
+    public func showAnalyzerLayout(_ id: String) -> Bool {
+        showLayout(id, in: analyzerLayouts) { modernAnalyzer = $0 }
+    }
+
+    @discardableResult
+    public func showPlayerLayout(_ id: String) -> Bool {
+        showLayout(id, in: playerLayouts) { modern = $0 }
+    }
+
+    @discardableResult
+    public func showEqualizerLayout(_ id: String) -> Bool {
+        showLayout(id, in: equalizerLayouts) { modernEqualizer = $0 }
+    }
+
+    @discardableResult
+    public func showThingerLayout(_ id: String) -> Bool {
+        showLayout(id, in: thingerLayouts) { modernThinger = $0 }
+    }
+
+    private func showLayout(_ id: String, in layouts: [String: ModernLayout], assign: (ModernLayout) -> Void) -> Bool {
+        guard let layout = layouts[id.lowercased()] else { return false }
+        alternateButton = 0
+        assign(layout)
+        return true
+    }
     /// MAKI scripts for a .wal skin. Nil for a classic skin.
     public var maki: MakiRuntime?
     

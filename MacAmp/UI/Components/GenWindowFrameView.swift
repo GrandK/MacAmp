@@ -245,7 +245,8 @@ public class GenWindowFrameView: WinampControlView {
         case "PREV", "PREVIOUS": player.playPrevious()
         case "NEXT": player.playNext()
         case "EJECT": player.openFileDialog()
-        default: break
+        default:
+            player.applySkinControl(action: item.action ?? "", param: item.param, fraction: nil, source: .frame, frame: item.frame)
         }
     }
 

@@ -62,8 +62,8 @@ public class MainWindowView: WinampControlView {
     public var onTrackInfo: (() -> Void)?
     public var onToggleVisualizerMode: (() -> Void)?
     public var onEject: (() -> Void)?
-    /// A .wal control: the action name, and a 0...1 position when it is a slider.
-    public var onModernAction: ((String, Double?) -> Void)?
+    /// A .wal control: the action, its param, and a 0...1 position when it is a slider.
+    public var onModernAction: ((String, String?, Double?, CGRect) -> Void)?
     private var modernDrag: ModernItem?
     
     public init() {
@@ -559,6 +559,7 @@ public class MainWindowView: WinampControlView {
     private func modernFraction(_ item: ModernItem) -> Double {
         switch item.action {
         case "VOLUME": return AudioEngine.shared.volume
+        case "PAN": return (AudioEngine.shared.balance + 1) / 2
         case "SEEK":
             let duration = AudioEngine.shared.fileDuration
             return duration > 0 ? AudioEngine.shared.currentTime / duration : 0
@@ -576,7 +577,7 @@ public class MainWindowView: WinampControlView {
                     sendModern(item, at: point)
                 } else {
                     item.maki?.clicked()
-                    onModernAction?(item.action ?? "", nil)
+                    onModernAction?(item.action ?? "", item.param, nil, item.frame)
                 }
             } else if let win = window as? WinampWindow {
                 win.startWindowDrag(with: event)
@@ -627,7 +628,7 @@ public class MainWindowView: WinampControlView {
         }
         let clamped = min(1, max(0, fraction))
         item.maki?.slider(clamped, finished: finished)
-        onModernAction?(item.action ?? "", clamped)
+        onModernAction?(item.action ?? "", item.param, clamped, item.frame)
         needsDisplay = true
     }
     

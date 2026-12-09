@@ -172,6 +172,7 @@ extension PlayerCoordinator {
             saveAuxFrame(art, WindowID.albumArt.rawValue)
         }
         saveAuxFrame(analyzerWindow, WindowID.analyzer.rawValue)
+        saveAuxFrame(thingerWindow, WindowID.thinger.rawValue)
         pluginWindows.saveLayout()
         if let library = libraryWindow {
             persistence.state.isLibraryVisible = isOpen(library)

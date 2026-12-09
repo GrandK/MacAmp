@@ -460,7 +460,11 @@ public class EqualizerWindowView: WinampControlView {
     
     private func modernFraction(_ item: ModernItem) -> Double {
         if item.action == "PAN" { return (AudioEngine.shared.balance + 1) / 2 }
-        guard item.action == "EQ_BAND" else { return 0.5 }
+        if item.action == "CROSSFADE" {
+            let limit = Double(item.param ?? "10") ?? 10
+            return limit > 0 ? PersistenceManager.shared.state.crossfadeSeconds / limit : 0
+        }
+        guard item.action == "EQ_BAND" || item.action == "EQ_PREAMP" else { return 0.5 }
         let db: Double
         if item.param == "preamp" {
             db = preampSlider.value
@@ -474,10 +478,10 @@ public class EqualizerWindowView: WinampControlView {
 
     private func performModern(_ item: ModernItem, fraction: Double?) {
         switch item.action {
-        case "EQ_BAND":
+        case "EQ_BAND", "EQ_PREAMP":
             let span = Double(AppConstants.Equalizer.maxGainDb - AppConstants.Equalizer.minGainDb)
             let db = Float(Double(AppConstants.Equalizer.minGainDb) + (fraction ?? 0) * span)
-            if item.param == "preamp" {
+            if item.action == "EQ_PREAMP" || item.param == "preamp" {
                 preampSlider.value = Double(db)
                 AudioEngine.shared.setPreamp(gainDb: db)
                 onBandAdjusted?("PREAMP", db)
@@ -494,7 +498,8 @@ public class EqualizerWindowView: WinampControlView {
             needsDisplay = true
         case "CLOSE": onClose?()
         case "MENU" where item.param == "presets": showPresetsMenu()
-        default: break
+        default:
+            PlayerCoordinator.shared.applySkinControl(action: item.action ?? "", param: item.param, fraction: fraction, source: .equalizer, frame: item.frame)
         }
     }
 

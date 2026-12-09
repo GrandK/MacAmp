@@ -39,10 +39,12 @@ public enum WindowID: Hashable, Codable {
     case albumArt
     /// A .wal skin's analyzer container (spectrum drawn in its vis rectangle)
     case analyzer
+    /// A .wal skin's receiver-amp (thinger) container
+    case thinger
     /// A General Purpose plug-in's window (`"<plugin id>.<window id>"`)
     case plugin(String)
 
-    public static let allCases: [WindowID] = [.main, .equalizer, .playlist, .library, .video, .browser, .studio, .albumArt, .analyzer]
+    public static let allCases: [WindowID] = [.main, .equalizer, .playlist, .library, .video, .browser, .studio, .albumArt, .analyzer, .thinger]
 
     public var rawValue: String {
         switch self {
@@ -55,6 +57,7 @@ public enum WindowID: Hashable, Codable {
         case .studio: return "studio"
         case .albumArt: return "albumArt"
         case .analyzer: return "analyzer"
+        case .thinger: return "thinger"
         case .plugin(let key): return "plugin.\(key)"
         }
     }

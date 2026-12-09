@@ -33,6 +33,9 @@ public class PlayerCoordinator: NSObject, NSWindowDelegate {
     var analyzerView: AnalyzerWindowView?
     /// The user closed it. A different skin opens it again.
     var analyzerClosed = false
+    var thingerWindow: WinampWindow?
+    var thingerView: AnalyzerWindowView?
+    var thingerClosed = false
     lazy var generalPlugins = GeneralPluginHost(coordinator: self)
     var pluginWindows: PluginWindowManager { generalPlugins.windows }
     /// Library, Album Art, Video, Minibrowser, Studio and plug-in windows that went into the Dock with the player
@@ -488,8 +491,8 @@ public class PlayerCoordinator: NSObject, NSWindowDelegate {
         plView.onPrevious = { [weak self] in self?.playPrevious() }
         plView.onNext = { [weak self] in self?.playNext() }
         plView.onEject = { [weak self] in self?.openFileDialog() }
-        mainView.onModernAction = { [weak self] action, fraction in
-            self?.performModernAction(action, fraction: fraction)
+        mainView.onModernAction = { [weak self] action, param, fraction, frame in
+            self?.applySkinControl(action: action, param: param, fraction: fraction, source: .player, frame: frame)
         }
         
         // Observe playlist changes to automatically update playlist view
@@ -506,6 +509,7 @@ public class PlayerCoordinator: NSObject, NSWindowDelegate {
             .sink { [weak self] _ in
                 guard let self else { return }
                 self.analyzerClosed = false
+                self.thingerClosed = false
                 self.applySkinWindowSize()
                 self.connectMaki()
                 self.refreshAllViews()
@@ -634,7 +638,8 @@ public class PlayerCoordinator: NSObject, NSWindowDelegate {
         visualizerStudioWindow?.studioView.setActivity(visible: studioVisible, playing: audioEngine.status == .playing)
         let skinMeters = mainVisible && audioEngine.status == .playing && skinManager.currentSkin?.maki != nil
         let analyzerOn = isWindowOnScreen(analyzerWindow) && audioEngine.status == .playing
-        audioEngine.isAnalysisEnabled = (mainVisible && mainView.visualizer.mode != .off) || studioVisible || skinMeters || analyzerOn
+        let thingerOn = isWindowOnScreen(thingerWindow) && audioEngine.status == .playing && skinManager.currentSkin?.modernThinger?.hasSpectrum == true
+        audioEngine.isAnalysisEnabled = (mainVisible && mainView.visualizer.mode != .off) || studioVisible || skinMeters || analyzerOn || thingerOn
         mainView.marquee.isScrollingActive = mainVisible
         updateBlinkState(for: audioEngine.status)
         pluginWindows.syncVisibility()

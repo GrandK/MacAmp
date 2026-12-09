@@ -9,7 +9,7 @@ extension PlayerCoordinator {
         mainWindow?.level = level
         eqWindow?.level = level
         plWindow?.level = persistence.state.playlistAlwaysOnTop ? .floating : .normal
-        for window in [libraryWindow, albumArtWindow, analyzerWindow, video?.window, browser?.window] + pluginWindows.allWindows { window?.level = level }
+        for window in [libraryWindow, albumArtWindow, analyzerWindow, thingerWindow, video?.window, browser?.window] + pluginWindows.allWindows { window?.level = level }
         bringAllWindowsToFront()
         mainView?.alwaysOnTopButton?.isSelected = enabled
     }
@@ -77,7 +77,7 @@ extension PlayerCoordinator {
         let keyWin = NSApp.keyWindow
         
         // Library, Video, Minibrowser, plug-in windows and the Studio come up too, under the player, or they stay behind other apps
-        for aux in [libraryWindow, albumArtWindow, analyzerWindow, video?.window, browser?.window, visualizerStudioWindow] + pluginWindows.allWindows {
+        for aux in [libraryWindow, albumArtWindow, analyzerWindow, thingerWindow, video?.window, browser?.window, visualizerStudioWindow] + pluginWindows.allWindows {
             if let aux, aux.isVisible, !aux.isMiniaturized { aux.orderFront(nil) }
         }
         if persistence.state.isPlaylistVisible, let pl = plWindow, !pl.isMiniaturized {
@@ -111,7 +111,7 @@ extension PlayerCoordinator {
 
     /// In Winamp the other windows belong to the main one: they go into the Dock with the player and come back with it
     func hideAuxWindowsForMinimize() {
-        let open = ([libraryWindow, albumArtWindow, analyzerWindow, video?.window, browser?.window, visualizerStudioWindow] + pluginWindows.allWindows).compactMap { $0 }
+        let open = ([libraryWindow, albumArtWindow, analyzerWindow, thingerWindow, video?.window, browser?.window, visualizerStudioWindow] + pluginWindows.allWindows).compactMap { $0 }
             .filter { $0.isVisible && !$0.isMiniaturized && !$0.styleMask.contains(.fullScreen) }
         hiddenByMinimize += open
         open.forEach { $0.orderOut(nil) }
@@ -163,8 +163,10 @@ extension PlayerCoordinator {
         case "PREV", "PREVIOUS": playPrevious()
         case "NEXT": playNext()
         case "EJECT": openFileDialog()
-        case "EQ", "EQ_TOGGLE":
+        case "EQ":
             mainView.eqToggle.isOn.toggle()
+        case "EQ_TOGGLE":
+            eqView.onToggle.isOn.toggle()
         case "PE", "PE_TOGGLE", "PLAYLIST":
             mainView.plToggle.isOn.toggle()
         case "SEEK":
@@ -209,7 +211,95 @@ extension PlayerCoordinator {
             plView.setModernActive(false)
         }
         syncAnalyzerWindow()
+        syncThingerWindow()
         updateWindowMasks()
+    }
+
+    /// Which skinned window a button belongs to. SWITCH stays inside that window.
+    enum SkinControlSource {
+        case player, equalizer, analyzer, thinger, frame
+    }
+
+    /// A button or knob from a .wal skin.
+    func applySkinControl(action: String, param: String?, fraction: Double?, source: SkinControlSource, frame: CGRect = .zero) {
+        switch action {
+        case "SWITCH":
+            guard let param else { return }
+            switch source {
+            case .player:
+                guard skinManager.currentSkin?.showPlayerLayout(param) == true, let layout = skinManager.currentSkin?.modern else { return }
+                windowManager.setLogicalSize(.main, NSSize(width: layout.size.width, height: layout.size.height))
+                mainView.needsDisplay = true
+            case .equalizer:
+                guard skinManager.currentSkin?.showEqualizerLayout(param) == true, let layout = skinManager.currentSkin?.modernEqualizer else { return }
+                windowManager.setLogicalSize(.equalizer, NSSize(width: layout.size.width, height: layout.size.height))
+                eqView.needsDisplay = true
+            case .analyzer: switchAnalyzer(to: param)
+            case .thinger: switchThinger(to: param)
+            case .frame: break
+            }
+        case "TOGGLE":
+            switch param {
+            case "analyzer": toggleAnalyzerWindow()
+            case "thinger": toggleThingerWindow()
+            case "eq": handleToggleEqualizer()
+            case "guid:ml": handleToggleLibrary()
+            case "guid:avs": toggleVisualizerStudio()
+            case let value? where value.contains("f0816d7b"): handleToggleVideo()
+            case let value? where value.contains("b397a4ce"): showPreferencesWindow()
+            default: break
+            }
+        case "SYSMENU":
+            buildWinampMenu().popUp(positioning: nil, at: NSEvent.mouseLocation, in: nil)
+        case "CONTROLMENU":
+            buildPlaybackMenu().popUp(positioning: nil, at: NSEvent.mouseLocation, in: nil)
+        case "TRACKINFO":
+            showTrackInfoWindow()
+        case "VIS_PREV": stepVisualization(by: -1)
+        case "VIS_NEXT": stepVisualization(by: 1)
+        case "VIS_MENU":
+            startVisualizerStudio()
+            guard let view = visualizerStudioWindow?.studioView,
+                  let event = NSEvent.mouseEvent(with: .rightMouseDown, location: .zero, modifierFlags: [], timestamp: 0,
+                                                 windowNumber: 0, context: nil, eventNumber: 0, clickCount: 1, pressure: 0) else { return }
+            view.menu(for: event)?.popUp(positioning: nil, at: NSEvent.mouseLocation, in: nil)
+        case "VIS_FS":
+            startVisualizerStudio()
+            visualizerStudioWindow?.toggleFullScreen(nil)
+        case "CROSSFADE":
+            let limit = Double(param ?? "10") ?? 10
+            let seconds = min(limit, max(0, (fraction ?? 0) * limit))
+            persistence.state.crossfadeSeconds = seconds
+            audioEngine.crossfadeDuration = seconds
+            persistence.scheduleSave()
+        default:
+            performModernAction(action, fraction: fraction)
+        }
+        advanceStackedButton(frame, source)
+    }
+
+    private func layout(for source: SkinControlSource) -> ModernLayout? {
+        switch source {
+        case .player: return skinManager.currentSkin?.modern
+        case .equalizer: return skinManager.currentSkin?.modernEqualizer
+        case .analyzer: return skinManager.currentSkin?.modernAnalyzer
+        case .thinger: return skinManager.currentSkin?.modernThinger
+        case .frame: return skinManager.currentSkin?.modernComponent
+        }
+    }
+
+    /// The gold skin piles several window buttons on one rectangle. A click uses the one showing, then reveals the next.
+    private func advanceStackedButton(_ frame: CGRect, _ source: SkinControlSource) {
+        guard let skin = skinManager.currentSkin, let layout = layout(for: source),
+              layout.alternateIndex(matching: frame) != nil else { return }
+        skin.alternateButton += 1
+        switch source {
+        case .player: mainView.needsDisplay = true
+        case .equalizer: eqView.needsDisplay = true
+        case .analyzer: analyzerView?.needsDisplay = true
+        case .thinger: thingerView?.needsDisplay = true
+        case .frame: break
+        }
     }
 
     /// Shows the skin's analyzer under the player. Closing it keeps it closed until the skin changes.
@@ -239,6 +329,13 @@ extension PlayerCoordinator {
         updateActivityState()
     }
 
+    /// A skin button named SWITCH: `analyzer.mini`, `analyzer.matrix`, `analyzer.normal.blue`, and the other analyzer layouts.
+    func switchAnalyzer(to name: String) {
+        guard skinManager.currentSkin?.showAnalyzerLayout(name) == true else { return }
+        analyzerClosed = false
+        syncAnalyzerWindow()
+    }
+
     func hideAnalyzerWindow() {
         analyzerClosed = true
         saveAuxFrame(analyzerWindow, WindowID.analyzer.rawValue)
@@ -254,6 +351,57 @@ extension PlayerCoordinator {
         let scaled = WindowLayoutManager.scaled(size)
         let main = mainWindow?.frame ?? NSRect(x: 100, y: 400, width: 275, height: 116)
         return NSRect(x: main.minX, y: main.minY - scaled.height, width: scaled.width, height: scaled.height)
+    }
+
+    func toggleAnalyzerWindow() {
+        if analyzerWindow?.isVisible == true, !analyzerClosed { hideAnalyzerWindow() }
+        else { analyzerClosed = false; syncAnalyzerWindow() }
+    }
+
+    func syncThingerWindow() {
+        guard let layout = skinManager.currentSkin?.modernThinger else {
+            thingerWindow?.orderOut(nil)
+            return
+        }
+        let size = NSSize(width: layout.size.width, height: layout.size.height)
+        if thingerWindow == nil {
+            let window = WinampWindow(windowID: .thinger, contentRect: auxWindowRect(WindowID.thinger.rawValue, size: size))
+            let view = AnalyzerWindowView()
+            view.thinger = true
+            view.onClose = { [weak self] in self?.hideThingerWindow() }
+            window.contentView = view
+            window.updateContentScale(windowManager.scale(for: .thinger), logicalSize: size)
+            thingerWindow = window
+            thingerView = view
+        }
+        windowManager.setLogicalSize(.thinger, size)
+        thingerWindow?.level = persistence.state.isAlwaysOnTop ? .floating : .normal
+        if thingerClosed { thingerWindow?.orderOut(nil) } else { thingerWindow?.orderFront(nil) }
+    }
+
+    func switchThinger(to name: String) {
+        guard skinManager.currentSkin?.showThingerLayout(name) == true else { return }
+        thingerClosed = false
+        syncThingerWindow()
+    }
+
+    func toggleThingerWindow() {
+        if thingerWindow?.isVisible == true, !thingerClosed { hideThingerWindow() }
+        else { thingerClosed = false; syncThingerWindow() }
+    }
+
+    private func stepVisualization(by delta: Int) {
+        startVisualizerStudio()
+        guard let view = visualizerStudioWindow?.studioView else { return }
+        let list = StudioVisualizerPreset.allCases
+        let index = list.firstIndex(of: view.currentPreset) ?? 0
+        view.currentPreset = list[(index + delta + list.count) % list.count]
+    }
+
+    func hideThingerWindow() {
+        thingerClosed = true
+        saveAuxFrame(thingerWindow, WindowID.thinger.rawValue)
+        thingerWindow?.orderOut(nil)
     }
 
     public func toggleMainShade() {

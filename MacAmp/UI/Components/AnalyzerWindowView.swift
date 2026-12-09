@@ -53,21 +53,27 @@ extension ModernLayout {
 /// The skin's analyzer container: its own chrome, spectrum painted in each vis rectangle.
 final class AnalyzerWindowView: WinampControlView {
     var onClose: (() -> Void)?
+    /// The receiver-amp uses the same chrome. False draws the analyzer.
+    var thinger = false
+
+    private var layout: ModernLayout? {
+        let skin = SkinManager.shared.currentSkin
+        return thinger ? skin?.modernThinger : skin?.modernAnalyzer
+    }
 
     override func draw(_ dirtyRect: NSRect) {
-        guard let context = NSGraphicsContext.current?.cgContext,
-              let layout = SkinManager.shared.currentSkin?.modernAnalyzer else { return }
+        guard let context = NSGraphicsContext.current?.cgContext, let layout else { return }
         context.interpolationQuality = .none
         layout.draw(in: context, size: bounds.size) { _ in 0.5 }
     }
 
     override func mouseDown(with event: NSEvent) {
         let point = convert(event.locationInWindow, from: nil)
-        if let layout = SkinManager.shared.currentSkin?.modernAnalyzer,
-           let item = layout.item(at: point, in: bounds.size) {
+        if let layout, let item = layout.item(at: point, in: bounds.size) {
             item.maki?.clicked()
             if item.action == "CLOSE" { onClose?(); return }
-            if let action = item.action { PlayerCoordinator.shared.performModernAction(action, fraction: nil) }
+            PlayerCoordinator.shared.applySkinControl(action: item.action ?? "", param: item.param, fraction: nil,
+                                                      source: thinger ? .thinger : .analyzer, frame: item.frame)
             return
         }
         guard let win = window as? WinampWindow else { return }

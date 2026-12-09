@@ -34,10 +34,15 @@ public class SkinLoader {
         if url.pathExtension.lowercased() == AppConstants.Skins.modernExtension {
             if let windows = ModernLayout.load(directory: skinDir), !hasClassicMain(in: skinDir) {
                 skin.modern = windows.player
+                skin.playerLayouts = windows.playerLayouts
                 skin.modernEqualizer = windows.equalizer
+                skin.equalizerLayouts = windows.equalizerLayouts
                 skin.modernPlaylist = windows.playlist
                 skin.modernComponent = windows.component
                 skin.modernAnalyzer = windows.analyzer
+                skin.analyzerLayouts = windows.analyzerLayouts
+                skin.modernThinger = windows.thinger
+                skin.thingerLayouts = windows.thingerLayouts
                 skin.maki = windows.maki
                 if let color = windows.textColor { skin.playlistStyle.normalColor = color }
                 if let color = windows.currentColor { skin.playlistStyle.currentColor = color }

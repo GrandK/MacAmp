@@ -341,6 +341,10 @@ func skinTests() {
           <container id="analyzer" default_visible="1">
             <layout id="analyzer.normal" background="bg">
               <vis id="vis" x="1" y="1" w="8" h="6" colorband1="255,0,0" colorbandpeak="0,0,255"/>
+              <button action="SWITCH" param="analyzer.mini" x="8" y="1" image="play"/>
+            </layout>
+            <layout id="analyzer.mini">
+              <vis id="vismini" x="0" y="0" w="4" h="3" colorband1="0,128,0"/>
             </layout>
           </container>
           <container id="EQ" default_visible="1">
@@ -373,5 +377,11 @@ func skinTests() {
         let vis = loaded?.modernAnalyzer?.items.last { $0.spectrum }
         assertEqual(vis?.frame, CGRect(x: 1, y: 1, width: 8, height: 6) as CGRect?, "The analyzer keeps the skin's spectrum rectangle")
         assertEqual(vis?.bandColors.count, 1, "The analyzer keeps the skin's band color")
+        assertEqual(loaded?.modernAnalyzer?.id, "analyzer.normal" as String?, "The analyzer opens on its normal layout")
+        assertTrue(loaded?.showAnalyzerLayout("analyzer.mini") == true, "The compact analyzer layout can be shown")
+        assertEqual(loaded?.modernAnalyzer?.size, CGSize(width: 4, height: 3) as CGSize?, "The compact layout has its own size")
+        assertEqual(loaded?.modernAnalyzer?.items.last { $0.spectrum }?.bandColors.count, 1, "The compact layout keeps its own band color")
+        assertTrue(loaded?.showAnalyzerLayout("missing") == false, "An unknown analyzer layout is left alone")
+        assertEqual(loaded?.modernAnalyzer?.id, "analyzer.mini" as String?, "A failed switch stays on the current layout")
     }
 }
